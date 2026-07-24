@@ -21,14 +21,17 @@ func NewClient(config Config) *Client {
 	apis := resty.New().
 		SetDebug(config.Debug).
 		SetTimeout(config.Timeout).
-		SetProxy(config.ProxyURL).
 		SetBaseURL("https://apis.roblox.com")
 
 	games := resty.New().
 		SetDebug(config.Debug).
 		SetTimeout(config.Timeout).
-		SetProxy(config.ProxyURL).
 		SetBaseURL("https://games.roblox.com")
+
+	if len(config.ProxyURL) > 0 {
+		apis.SetProxy(config.ProxyURL)
+		games.SetProxy(config.ProxyURL)
+	}
 
 	return &Client{
 		apis:  apis,

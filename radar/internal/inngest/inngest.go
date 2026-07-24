@@ -22,5 +22,15 @@ func CreateFunctions(appctx *config.AppContext) error {
 		return err
 	}
 
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "collect-roblox-charts-games"},
+		inngestgo.EventTrigger("radar/roblox.charts.sorts.collected", nil),
+		executor.CollectRobloxChartsGames,
+	)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

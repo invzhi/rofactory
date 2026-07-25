@@ -52,8 +52,7 @@ func NewAppContext(conf Config) (*AppContext, error) {
 	}
 
 	inngest, err := inngestgo.NewClient(inngestgo.ClientOpts{
-		AppID:  "rofactory",
-		Dev:    inngestgo.BoolPtr(conf.Debug),
+		AppID:  "rofactory-radar",
 		Logger: slog.New(zerolog.NewSlogHandler(logger)),
 	})
 	if err != nil {

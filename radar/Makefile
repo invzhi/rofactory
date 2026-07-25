@@ -1,9 +1,13 @@
 .PHONY: all
-all: radar lint
+all: build lint
 
-.PHONY: radar
-radar:
+.PHONY: build
+build:
 	go build -o radar cmd/radar/main.go
+
+.PHONY: run
+run:
+	go run cmd/radar/main.go
 
 .PHONY: lint
 lint:

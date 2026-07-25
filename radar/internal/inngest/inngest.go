@@ -7,8 +7,6 @@ import (
 	"github.com/invzhi/rofactory/radar/config"
 )
 
-type Executor struct{ *config.AppContext }
-
 func CreateFunctions(appctx *config.AppContext) error {
 	executor := Executor{AppContext: appctx}
 
@@ -30,7 +28,7 @@ func CreateFunctions(appctx *config.AppContext) error {
 				Fn: []inngestgo.ConfigFnConcurrency{{Limit: 1}},
 			},
 		},
-		inngestgo.EventTrigger("roblox/charts.sorts.collected", nil),
+		inngestgo.EventTrigger("roblox/charts.sort.collected", nil),
 		executor.CollectRobloxChartsGames,
 	)
 	if err != nil {

@@ -56,7 +56,7 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return sort.ContentType == "Games"
 		})
 		_, err = step.Send(ctx, "fan-out-sorts", inngestgo.GenericEvent[RobloxChartsSortsCollected]{
-			Name: "radar/roblox.charts.sorts.collected",
+			Name: "roblox/charts.sorts.collected",
 			Data: RobloxChartsSortsCollected{
 				RunID: run.ID,
 				Sorts: sorts,

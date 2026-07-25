@@ -4,7 +4,7 @@ services:
     build: radar
     environment:
       DATABASE_URL: /.radar/db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate
-      ROBLOX_PROXY: http://192.168.1.2:7890
+      ROBLOX_PROXY: http://127.0.0.1:7890
       INNGEST_BASE_URL: http://inngest:8288
       INNGEST_DEV: 1
     volumes:

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort" (
     sort_display_name TEXT   NOT NULL
 );
 
--- CREATE UNIQUE INDEX IF NOT EXISTS "roblox_charts_sort_idx" ON "roblox_charts_sort" (run_event_id, sort_id);
+CREATE UNIQUE INDEX IF NOT EXISTS "roblox_charts_sort_idx" ON "roblox_charts_sort" (run_id, sort_id);
 
 CREATE TABLE IF NOT EXISTS "roblox_charts_game" (
     id               TEXT   NOT NULL PRIMARY KEY,

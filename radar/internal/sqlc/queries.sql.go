@@ -9,6 +9,28 @@ import (
 	"context"
 )
 
+const completeRobloxChartsRun = `-- name: CompleteRobloxChartsRun :exec
+UPDATE "roblox_charts_run"
+SET completed = true
+WHERE id = ?
+`
+
+func (q *Queries) CompleteRobloxChartsRun(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, completeRobloxChartsRun, id)
+	return err
+}
+
+const completeRobloxChartsSort = `-- name: CompleteRobloxChartsSort :exec
+UPDATE "roblox_charts_sort"
+SET completed = true
+WHERE id = ?
+`
+
+func (q *Queries) CompleteRobloxChartsSort(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, completeRobloxChartsSort, id)
+	return err
+}
+
 const createRobloxChartsGame = `-- name: CreateRobloxChartsGame :one
 INSERT INTO "roblox_charts_game" (
     id,
@@ -90,7 +112,7 @@ func (q *Queries) CreateRobloxChartsGame(ctx context.Context, arg CreateRobloxCh
 
 const createRobloxChartsRun = `-- name: CreateRobloxChartsRun :one
 INSERT INTO "roblox_charts_run" (id, event_id, event_ts, session_id)
-VALUES (?, ?, ?, ?) RETURNING id, event_id, event_ts, session_id
+VALUES (?, ?, ?, ?) RETURNING id, event_id, event_ts, session_id, completed
 `
 
 type CreateRobloxChartsRunParams struct {
@@ -113,13 +135,14 @@ func (q *Queries) CreateRobloxChartsRun(ctx context.Context, arg CreateRobloxCha
 		&i.EventID,
 		&i.EventTs,
 		&i.SessionID,
+		&i.Completed,
 	)
 	return i, err
 }
 
 const createRobloxChartsSort = `-- name: CreateRobloxChartsSort :one
 INSERT INTO "roblox_charts_sort" (id, run_id, sort_id, sort_display_name)
-VALUES (?, ?, ?, ?) RETURNING id, run_id, sort_id, sort_display_name
+VALUES (?, ?, ?, ?) RETURNING id, run_id, sort_id, sort_display_name, completed
 `
 
 type CreateRobloxChartsSortParams struct {
@@ -142,6 +165,7 @@ func (q *Queries) CreateRobloxChartsSort(ctx context.Context, arg CreateRobloxCh
 		&i.RunID,
 		&i.SortID,
 		&i.SortDisplayName,
+		&i.Completed,
 	)
 	return i, err
 }
@@ -191,4 +215,39 @@ func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGa
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const getRobloxChartsSorts = `-- name: GetRobloxChartsSorts :many
+SELECT id, run_id, sort_id, sort_display_name, completed
+FROM "roblox_charts_sort"
+WHERE run_id = ?
+`
+
+func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID string) ([]RobloxChartsSort, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxChartsSorts, runID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxChartsSort
+	for rows.Next() {
+		var i RobloxChartsSort
+		if err := rows.Scan(
+			&i.ID,
+			&i.RunID,
+			&i.SortID,
+			&i.SortDisplayName,
+			&i.Completed,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

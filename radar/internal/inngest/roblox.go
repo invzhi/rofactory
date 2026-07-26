@@ -21,8 +21,9 @@ import (
 type Executor struct{ *config.AppContext }
 
 type RobloxChartsSortCollected struct {
-	RunID string      `json:"runId"`
-	Sort  roblox.Sort `json:"sort"`
+	RunID         string      `json:"runId"`
+	CreatedSortID string      `json:"createdSortId"`
+	Sort          roblox.Sort `json:"sort"`
 }
 
 func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Input[any]) (any, error) {
@@ -42,6 +43,8 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 		return nil, err
 	}
 
+	events := make([]inngestgo.GenericEvent[RobloxChartsSortCollected], 0)
+
 	var sortsPageToken string
 	for i := 1; ; i++ {
 		getSortsStepID := fmt.Sprintf("get-sorts-%d", i)
@@ -55,21 +58,31 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return nil, err
 		}
 
-		events := lo.FilterMap(resp.Sorts, func(sort roblox.Sort, _ int) (inngestgo.GenericEvent[RobloxChartsSortCollected], bool) {
+		for _, sort := range resp.Sorts {
 			if sort.ContentType != "Games" {
-				return inngestgo.GenericEvent[RobloxChartsSortCollected]{}, false
+				continue
 			}
-			return inngestgo.GenericEvent[RobloxChartsSortCollected]{
+
+			createdSort, err := step.Run(ctx, "collect-sort", func(ctx context.Context) (sqlc.RobloxChartsSort, error) {
+				return e.Queries.CreateRobloxChartsSort(ctx, sqlc.CreateRobloxChartsSortParams{
+					ID:              sqlc.NewID(),
+					RunID:           run.ID,
+					SortID:          sort.SortID,
+					SortDisplayName: sort.SortDisplayName,
+				})
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			events = append(events, inngestgo.GenericEvent[RobloxChartsSortCollected]{
 				Name: "roblox/charts.sort.collected",
 				Data: RobloxChartsSortCollected{
-					RunID: run.ID,
-					Sort:  sort,
+					RunID:         run.ID,
+					CreatedSortID: createdSort.ID,
+					Sort:          sort,
 				},
-			}, true
-		})
-		_, err = step.SendMany(ctx, "send-sorts", events)
-		if err != nil {
-			return nil, err
+			})
 		}
 
 		if len(resp.NextSortsPageToken) == 0 {
@@ -78,22 +91,21 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 		sortsPageToken = resp.NextSortsPageToken
 	}
 
+	if len(events) > 0 {
+		_, err = step.SendMany(ctx, "send-sorts", events)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	return nil, nil
 }
 
-func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
-	createdSort, err := step.Run(ctx, "collect-sort", func(ctx context.Context) (sqlc.RobloxChartsSort, error) {
-		return e.Queries.CreateRobloxChartsSort(ctx, sqlc.CreateRobloxChartsSortParams{
-			ID:              sqlc.NewID(),
-			RunID:           input.Event.Data.RunID,
-			SortID:          input.Event.Data.Sort.SortID,
-			SortDisplayName: input.Event.Data.Sort.SortDisplayName,
-		})
-	})
-	if err != nil {
-		return nil, err
-	}
+type RobloxChartsRunCompleted struct {
+	RunID string `json:"runId"`
+}
 
+func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
 	for _, game := range input.Event.Data.Sort.Games {
 		existedOrCreatedGame, err := step.Run(ctx, "collect-game", func(ctx context.Context) (sqlc.RobloxChartsGame, error) {
 			existedGame, err := e.Queries.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
@@ -136,10 +148,51 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 		_, err = step.Run(ctx, "collect-sort-game", func(ctx context.Context) (any, error) {
 			err := e.Queries.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
 				RunID:  input.Event.Data.RunID,
-				SortID: createdSort.ID,
+				SortID: input.Event.Data.CreatedSortID,
 				GameID: existedOrCreatedGame.ID,
 			})
 			return nil, err
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	runCompleted, err := step.Run(ctx, "mark-sort-completed", func(ctx context.Context) (bool, error) {
+		err := e.Queries.CompleteRobloxChartsSort(ctx, input.Event.Data.CreatedSortID)
+		if err != nil {
+			return false, err
+		}
+
+		// Mark run completed if all sorts are completed.
+		sorts, err := e.Queries.GetRobloxChartsSorts(ctx, input.Event.Data.RunID)
+		if err != nil {
+			return false, err
+		}
+
+		_, incompleted := lo.Find(sorts, func(sort sqlc.RobloxChartsSort) bool {
+			return !sort.Completed
+		})
+		return !incompleted, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if runCompleted {
+		_, err = step.Run(ctx, "mark-run-completed", func(ctx context.Context) (any, error) {
+			err = e.Queries.CompleteRobloxChartsRun(ctx, input.Event.Data.RunID)
+			return nil, err
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxChartsRunCompleted]{
+			Name: "roblox/charts.run.completed",
+			Data: RobloxChartsRunCompleted{
+				RunID: input.Event.Data.RunID,
+			},
 		})
 		if err != nil {
 			return nil, err

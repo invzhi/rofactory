@@ -1,16 +1,18 @@
 CREATE TABLE IF NOT EXISTS "roblox_charts_run" (
-    id         TEXT NOT NULL PRIMARY KEY,
-    event_id   TEXT NOT NULL,
-    event_ts   TEXT NOT NULL,
-    session_id TEXT NOT NULL
+    id         TEXT    NOT NULL PRIMARY KEY,
+    event_id   TEXT    NOT NULL,
+    event_ts   TEXT    NOT NULL,
+    session_id TEXT    NOT NULL,
+    completed  BOOLEAN NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "roblox_charts_sort" (
-    id                TEXT   NOT NULL PRIMARY KEY,
-    run_id            TEXT   NOT NULL,
+    id                TEXT    NOT NULL PRIMARY KEY,
+    run_id            TEXT    NOT NULL,
 
-    sort_id           TEXT   NOT NULL,
-    sort_display_name TEXT   NOT NULL
+    sort_id           TEXT    NOT NULL,
+    sort_display_name TEXT    NOT NULL,
+    completed         BOOLEAN NOT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_charts_sort_idx" ON "roblox_charts_sort" (run_id, sort_id);

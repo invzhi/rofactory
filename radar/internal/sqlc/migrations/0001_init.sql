@@ -42,9 +42,7 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort_game" (
 );
 
 -- +goose Down
-DROP TABLE IF EXISTS "roblox_charts_sort_game";
-DROP INDEX IF EXISTS "roblox_charts_game_idx";
-DROP TABLE IF EXISTS "roblox_charts_game";
-DROP INDEX IF EXISTS "roblox_charts_sort_idx";
-DROP TABLE IF EXISTS "roblox_charts_sort";
 DROP TABLE IF EXISTS "roblox_charts_run";
+DROP TABLE IF EXISTS "roblox_charts_sort";
+DROP TABLE IF EXISTS "roblox_charts_game";
+DROP TABLE IF EXISTS "roblox_charts_sort_game";

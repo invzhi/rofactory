@@ -24,6 +24,7 @@ type RobloxChartsRun struct {
 	EventID   string `json:"event_id"`
 	EventTs   string `json:"event_ts"`
 	SessionID string `json:"session_id"`
+	Completed bool   `json:"completed"`
 }
 
 type RobloxChartsSort struct {
@@ -31,6 +32,7 @@ type RobloxChartsSort struct {
 	RunID           string `json:"run_id"`
 	SortID          string `json:"sort_id"`
 	SortDisplayName string `json:"sort_display_name"`
+	Completed       bool   `json:"completed"`
 }
 
 type RobloxChartsSortGame struct {

@@ -46,14 +46,15 @@ func NewAppContext(conf Config) (*AppContext, error) {
 	}
 	db.SetMaxOpenConns(1)
 
-	queries, err := sqlc.NewQueries(db)
+	slogger := slog.New(zerolog.NewSlogHandler(logger))
+	queries, err := sqlc.NewQueries(db, slogger)
 	if err != nil {
 		return nil, err
 	}
 
 	inngest, err := inngestgo.NewClient(inngestgo.ClientOpts{
 		AppID:  "rofactory-radar",
-		Logger: slog.New(zerolog.NewSlogHandler(logger)),
+		Logger: slogger,
 	})
 	if err != nil {
 		return nil, err

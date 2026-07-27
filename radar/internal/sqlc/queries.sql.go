@@ -186,6 +186,37 @@ func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobl
 	return err
 }
 
+const getRobloxChartsGame = `-- name: GetRobloxChartsGame :one
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, gerne, gerne_l1, gerne_l2, created_at, updated_at
+FROM "roblox_charts_game"
+WHERE run_id = ? AND universe_id = ?
+`
+
+type GetRobloxChartsGameParams struct {
+	RunID      string `json:"run_id"`
+	UniverseID int64  `json:"universe_id"`
+}
+
+func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGameParams) (RobloxChartsGame, error) {
+	row := q.db.QueryRowContext(ctx, getRobloxChartsGame, arg.RunID, arg.UniverseID)
+	var i RobloxChartsGame
+	err := row.Scan(
+		&i.ID,
+		&i.RunID,
+		&i.UniverseID,
+		&i.Name,
+		&i.Playing,
+		&i.TotalUpVotes,
+		&i.TotalDownVotes,
+		&i.Gerne,
+		&i.GerneL1,
+		&i.GerneL2,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getRobloxChartsSorts = `-- name: GetRobloxChartsSorts :many
 SELECT id, run_id, sort_id, sort_display_name, completed
 FROM "roblox_charts_sort"

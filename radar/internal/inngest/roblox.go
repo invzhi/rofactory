@@ -2,6 +2,7 @@ package inngest
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"time"
 
@@ -122,28 +123,36 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 			}
 
 			return nil, e.DoTx(func(q *sqlc.Queries) error {
-				createdGame, err := q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
-					ID:             sqlc.NewID(),
-					RunID:          input.Event.Data.RunID,
-					UniverseID:     game.UniverseID,
-					Name:           game.Name,
-					Playing:        game.PlayerCount,
-					TotalUpVotes:   game.TotalUpVotes,
-					TotalDownVotes: game.TotalDownVotes,
-					Gerne:          detail.Genre,
-					GerneL1:        detail.GenreL1,
-					GerneL2:        detail.GenreL2,
-					CreatedAt:      detail.Created.Format(time.RFC3339),
-					UpdatedAt:      detail.Updated.Format(time.RFC3339),
+				existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
+					RunID:      input.Event.Data.RunID,
+					UniverseID: game.UniverseID,
 				})
-				if err != nil {
+				switch {
+				case err == nil:
+					// Pass.
+				case errors.Is(err, sql.ErrNoRows):
+					existedOrCreatedGame, err = q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
+						ID:             sqlc.NewID(),
+						RunID:          input.Event.Data.RunID,
+						UniverseID:     game.UniverseID,
+						Name:           game.Name,
+						Playing:        game.PlayerCount,
+						TotalUpVotes:   game.TotalUpVotes,
+						TotalDownVotes: game.TotalDownVotes,
+						Gerne:          detail.Genre,
+						GerneL1:        detail.GenreL1,
+						GerneL2:        detail.GenreL2,
+						CreatedAt:      detail.Created.Format(time.RFC3339),
+						UpdatedAt:      detail.Updated.Format(time.RFC3339),
+					})
+				default:
 					return err
 				}
 
 				return q.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
 					RunID:  input.Event.Data.RunID,
 					SortID: input.Event.Data.CreatedSortID,
-					GameID: createdGame.ID,
+					GameID: existedOrCreatedGame.ID,
 				})
 			})
 		})

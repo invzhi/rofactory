@@ -24,9 +24,6 @@ func CreateFunctions(appctx *config.AppContext) error {
 		appctx.Inngest,
 		inngestgo.FunctionOpts{
 			ID: "collect-roblox-charts-games",
-			Concurrency: &inngestgo.ConfigConcurrency{
-				Fn: []inngestgo.ConfigFnConcurrency{{Limit: 1}},
-			},
 		},
 		inngestgo.EventTrigger("roblox/charts.sort.collected", nil),
 		executor.CollectRobloxChartsGames,

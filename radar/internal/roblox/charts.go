@@ -5,8 +5,6 @@ import (
 	"errors"
 	"net/url"
 	"strconv"
-
-	"github.com/samber/lo"
 )
 
 type GetSortsReq struct {
@@ -51,12 +49,12 @@ type GetGamesReq struct {
 	UniverseIDs []int64
 }
 
-type getGamesResp struct {
+type GetGamesResp struct {
 	Games []Game `json:"data"`
 }
 
-func (c *Client) getGames(ctx context.Context, req *GetGamesReq) (*getGamesResp, error) {
-	var result getGamesResp
+func (c *Client) GetGames(ctx context.Context, req *GetGamesReq) (*GetGamesResp, error) {
+	var result GetGamesResp
 
 	values := url.Values{
 		"languageCode": []string{"en_us"},
@@ -82,38 +80,12 @@ func (c *Client) getGames(ctx context.Context, req *GetGamesReq) (*getGamesResp,
 	return &result, nil
 }
 
-type GetGamesResp struct {
-	Games map[int64]Game `json:"games"`
-}
-
-func (c *Client) GetGames(ctx context.Context, req *GetGamesReq) (*GetGamesResp, error) {
-	games := make(map[int64]Game, len(req.UniverseIDs))
-
-	// Maximum number of universe IDs is 50.
-	for _, universeIDs := range lo.Chunk(req.UniverseIDs, 50) {
-		resp, err := c.getGames(ctx, &GetGamesReq{UniverseIDs: universeIDs})
-		if err != nil {
-			return nil, err
-		}
-
-		for _, game := range resp.Games {
-			games[game.ID] = game
-		}
-	}
-
-	return &GetGamesResp{Games: games}, nil
-}
-
 type GetGameReq struct {
 	UniverseID int64
 }
 
-type GetGameResp struct {
-	Game Game `json:"game"`
-}
-
 func (c *Client) GetGame(ctx context.Context, req *GetGameReq) (*Game, error) {
-	resp, err := c.getGames(ctx, &GetGamesReq{UniverseIDs: []int64{req.UniverseID}})
+	resp, err := c.GetGames(ctx, &GetGamesReq{UniverseIDs: []int64{req.UniverseID}})
 	if err != nil {
 		return nil, err
 	}

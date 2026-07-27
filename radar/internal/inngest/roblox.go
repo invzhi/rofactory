@@ -103,26 +103,35 @@ type RobloxChartsRunCompleted struct {
 }
 
 func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
-	resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
-		universeIDs := lo.Map(input.Event.Data.Sort.Games, func(game roblox.SortGame, _ int) int64 {
-			return game.UniverseID
-		})
-		return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
-			UniverseIDs: universeIDs,
-		})
+	games := make(map[int64]roblox.Game, len(input.Event.Data.Sort.Games))
+
+	universeIDs := lo.Map(input.Event.Data.Sort.Games, func(game roblox.SortGame, _ int) int64 {
+		return game.UniverseID
 	})
-	if err != nil {
-		return nil, err
+	// Maximum number of universe IDs for request is 50.
+	for _, universeIDs := range lo.Chunk(universeIDs, 50) {
+		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
+			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
+				UniverseIDs: universeIDs,
+			})
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		for _, game := range resp.Games {
+			games[game.ID] = game
+		}
 	}
 
-	_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
+	_, err := step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
 		for _, game := range input.Event.Data.Sort.Games {
-			detail, ok := resp.Games[game.UniverseID]
+			detail, ok := games[game.UniverseID]
 			if !ok {
 				return sqlc.RobloxChartsGame{}, errors.New("cannot find roblox game in response")
 			}
 
-			err = e.DoTx(func(q *sqlc.Queries) error {
+			err := e.DoTx(func(q *sqlc.Queries) error {
 				existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
 					RunID:      input.Event.Data.RunID,
 					UniverseID: game.UniverseID,

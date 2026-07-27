@@ -36,7 +36,7 @@ type Sort struct {
 }
 
 type Game struct {
-	// ID          int64  `json:"id"`
+	ID int64 `json:"id"`
 	// RootPlaceID int64  `json:"rootPlaceId"`
 	Name        string `json:"name"`
 	Description string `json:"description"`

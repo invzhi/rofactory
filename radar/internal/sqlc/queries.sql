@@ -40,11 +40,6 @@ VALUES (
 INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
 VALUES (?, ?, ?);
 
--- name: GetRobloxChartsGame :one
-SELECT *
-FROM "roblox_charts_game"
-WHERE run_id = ? AND universe_id = ?;
-
 -- name: CompleteRobloxChartsSort :exec
 UPDATE "roblox_charts_sort"
 SET completed = true

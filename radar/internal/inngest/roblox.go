@@ -2,10 +2,8 @@ package inngest
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -106,40 +104,39 @@ type RobloxChartsRunCompleted struct {
 }
 
 func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
-	for _, game := range input.Event.Data.Sort.Games {
-		existedOrCreatedGame, err := step.Run(ctx, "collect-game", func(ctx context.Context) (sqlc.RobloxChartsGame, error) {
-			existedGame, err := e.Queries.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
-				RunID:      input.Event.Data.RunID,
-				UniverseID: game.UniverseID,
-			})
-			switch {
-			case err == nil:
-				return existedGame, nil
-			case errors.Is(err, sql.ErrNoRows):
-				detail, err := e.Roblox.GetGame(ctx, &roblox.GetGameReq{
-					UniverseID: strconv.FormatInt(game.UniverseID, 10),
-				})
-				if err != nil {
-					return sqlc.RobloxChartsGame{}, fmt.Errorf("cannot get roblox game: %w", err)
-				}
+	resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
+		universeIDs := lo.Map(input.Event.Data.Sort.Games, func(game roblox.SortGame, _ int) int64 {
+			return game.UniverseID
+		})
+		return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
+			UniverseIDs: universeIDs,
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
 
-				return e.Queries.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
-					ID:             sqlc.NewID(),
-					RunID:          input.Event.Data.RunID,
-					UniverseID:     int64(game.UniverseID),
-					Name:           game.Name,
-					Playing:        game.PlayerCount,
-					TotalUpVotes:   game.TotalUpVotes,
-					TotalDownVotes: game.TotalDownVotes,
-					Gerne:          detail.Genre,
-					GerneL1:        detail.GenreL1,
-					GerneL2:        detail.GenreL2,
-					CreatedAt:      detail.Created.Format(time.RFC3339),
-					UpdatedAt:      detail.Updated.Format(time.RFC3339),
-				})
-			default:
-				return sqlc.RobloxChartsGame{}, fmt.Errorf("cannot create roblox charts game: %w", err)
+	for _, game := range input.Event.Data.Sort.Games {
+		createdGame, err := step.Run(ctx, "collect-game", func(ctx context.Context) (sqlc.RobloxChartsGame, error) {
+			detail, ok := resp.Games[game.UniverseID]
+			if !ok {
+				return sqlc.RobloxChartsGame{}, errors.New("cannot find roblox game in response")
 			}
+
+			return e.Queries.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
+				ID:             sqlc.NewID(),
+				RunID:          input.Event.Data.RunID,
+				UniverseID:     int64(game.UniverseID),
+				Name:           game.Name,
+				Playing:        game.PlayerCount,
+				TotalUpVotes:   game.TotalUpVotes,
+				TotalDownVotes: game.TotalDownVotes,
+				Gerne:          detail.Genre,
+				GerneL1:        detail.GenreL1,
+				GerneL2:        detail.GenreL2,
+				CreatedAt:      detail.Created.Format(time.RFC3339),
+				UpdatedAt:      detail.Updated.Format(time.RFC3339),
+			})
 		})
 		if err != nil {
 			return nil, err
@@ -149,7 +146,7 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 			err := e.Queries.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
 				RunID:  input.Event.Data.RunID,
 				SortID: input.Event.Data.CreatedSortID,
-				GameID: existedOrCreatedGame.ID,
+				GameID: createdGame.ID,
 			})
 			return nil, err
 		})

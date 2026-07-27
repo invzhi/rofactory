@@ -31,9 +31,9 @@ func TestClientGetGames(t *testing.T) {
 
 	ctx := context.Background()
 	req := roblox.GetGamesReq{
-		UniverseIDs: []string{
-			"6035872082",
-			"5039839070",
+		UniverseIDs: []int64{
+			6035872082,
+			5039839070,
 		},
 	}
 	resp, err := client.GetGames(ctx, &req)

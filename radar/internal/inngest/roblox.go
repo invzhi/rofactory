@@ -117,38 +117,37 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	}
 
 	for _, game := range input.Event.Data.Sort.Games {
-		createdGame, err := step.Run(ctx, "collect-game", func(ctx context.Context) (sqlc.RobloxChartsGame, error) {
+		_, err = step.Run(ctx, "collect-game", func(ctx context.Context) (any, error) {
 			detail, ok := resp.Games[game.UniverseID]
 			if !ok {
 				return sqlc.RobloxChartsGame{}, errors.New("cannot find roblox game in response")
 			}
 
-			return e.Queries.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
-				ID:             sqlc.NewID(),
-				RunID:          input.Event.Data.RunID,
-				UniverseID:     int64(game.UniverseID),
-				Name:           game.Name,
-				Playing:        game.PlayerCount,
-				TotalUpVotes:   game.TotalUpVotes,
-				TotalDownVotes: game.TotalDownVotes,
-				Gerne:          detail.Genre,
-				GerneL1:        detail.GenreL1,
-				GerneL2:        detail.GenreL2,
-				CreatedAt:      detail.Created.Format(time.RFC3339),
-				UpdatedAt:      detail.Updated.Format(time.RFC3339),
-			})
-		})
-		if err != nil {
-			return nil, err
-		}
+			return nil, e.DoTx(func(q *sqlc.Queries) error {
+				createdGame, err := q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
+					ID:             sqlc.NewID(),
+					RunID:          input.Event.Data.RunID,
+					UniverseID:     game.UniverseID,
+					Name:           game.Name,
+					Playing:        game.PlayerCount,
+					TotalUpVotes:   game.TotalUpVotes,
+					TotalDownVotes: game.TotalDownVotes,
+					Gerne:          detail.Genre,
+					GerneL1:        detail.GenreL1,
+					GerneL2:        detail.GenreL2,
+					CreatedAt:      detail.Created.Format(time.RFC3339),
+					UpdatedAt:      detail.Updated.Format(time.RFC3339),
+				})
+				if err != nil {
+					return err
+				}
 
-		_, err = step.Run(ctx, "collect-sort-game", func(ctx context.Context) (any, error) {
-			err := e.Queries.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
-				RunID:  input.Event.Data.RunID,
-				SortID: input.Event.Data.CreatedSortID,
-				GameID: createdGame.ID,
+				return q.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
+					RunID:  input.Event.Data.RunID,
+					SortID: input.Event.Data.CreatedSortID,
+					GameID: createdGame.ID,
+				})
 			})
-			return nil, err
 		})
 		if err != nil {
 			return nil, err

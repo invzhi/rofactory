@@ -38,7 +38,8 @@ VALUES (
 
 -- name: CreateRobloxChartsSortGame :exec
 INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
-VALUES (?, ?, ?);
+VALUES (?, ?, ?)
+ON CONFLICT DO NOTHING;
 
 -- name: GetRobloxChartsGame :one
 SELECT *

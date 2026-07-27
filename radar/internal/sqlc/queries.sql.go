@@ -173,6 +173,7 @@ func (q *Queries) CreateRobloxChartsSort(ctx context.Context, arg CreateRobloxCh
 const createRobloxChartsSortGame = `-- name: CreateRobloxChartsSortGame :exec
 INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
 VALUES (?, ?, ?)
+ON CONFLICT DO NOTHING
 `
 
 type CreateRobloxChartsSortGameParams struct {

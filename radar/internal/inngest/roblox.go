@@ -3,7 +3,6 @@ package inngest
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,9 +43,8 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 	events := make([]inngestgo.GenericEvent[RobloxChartsSortCollected], 0)
 
 	var sortsPageToken string
-	for i := 1; ; i++ {
-		getSortsStepID := fmt.Sprintf("get-sorts-%d", i)
-		resp, err := step.Run(ctx, getSortsStepID, func(ctx context.Context) (*roblox.GetSortsResp, error) {
+	for {
+		resp, err := step.Run(ctx, "get-sorts", func(ctx context.Context) (*roblox.GetSortsResp, error) {
 			return e.Roblox.GetSorts(ctx, &roblox.GetSortsReq{
 				SessionID:      run.SessionID,
 				SortsPageToken: sortsPageToken,

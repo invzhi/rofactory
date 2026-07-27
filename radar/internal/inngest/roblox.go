@@ -115,14 +115,14 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 		return nil, err
 	}
 
-	for _, game := range input.Event.Data.Sort.Games {
-		_, err = step.Run(ctx, "collect-game", func(ctx context.Context) (any, error) {
+	_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
+		for _, game := range input.Event.Data.Sort.Games {
 			detail, ok := resp.Games[game.UniverseID]
 			if !ok {
 				return sqlc.RobloxChartsGame{}, errors.New("cannot find roblox game in response")
 			}
 
-			return nil, e.DoTx(func(q *sqlc.Queries) error {
+			err = e.DoTx(func(q *sqlc.Queries) error {
 				existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
 					RunID:      input.Event.Data.RunID,
 					UniverseID: game.UniverseID,
@@ -145,6 +145,9 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 						CreatedAt:      detail.Created.Format(time.RFC3339),
 						UpdatedAt:      detail.Updated.Format(time.RFC3339),
 					})
+					if err != nil {
+						return err
+					}
 				default:
 					return err
 				}
@@ -155,10 +158,14 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 					GameID: existedOrCreatedGame.ID,
 				})
 			})
-		})
-		if err != nil {
-			return nil, err
+			if err != nil {
+				return nil, err
+			}
 		}
+		return nil, nil
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	runCompleted, err := step.Run(ctx, "mark-sort-completed", func(ctx context.Context) (bool, error) {

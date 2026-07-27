@@ -190,22 +190,23 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	}
 
 	if runCompleted {
-		_, err = step.Run(ctx, "mark-run-completed", func(ctx context.Context) (any, error) {
-			err = e.Queries.CompleteRobloxChartsRun(ctx, input.Event.Data.RunID)
-			return nil, err
+		affected, err := step.Run(ctx, "mark-run-completed", func(ctx context.Context) (int64, error) {
+			return e.Queries.CompleteRobloxChartsRun(ctx, input.Event.Data.RunID)
 		})
 		if err != nil {
 			return nil, err
 		}
 
-		_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxChartsRunCompleted]{
-			Name: "roblox/charts.run.completed",
-			Data: RobloxChartsRunCompleted{
-				RunID: input.Event.Data.RunID,
-			},
-		})
-		if err != nil {
-			return nil, err
+		if affected == 1 {
+			_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxChartsRunCompleted]{
+				Name: "roblox/charts.run.completed",
+				Data: RobloxChartsRunCompleted{
+					RunID: input.Event.Data.RunID,
+				},
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 

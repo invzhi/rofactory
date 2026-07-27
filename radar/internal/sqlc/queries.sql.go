@@ -9,15 +9,18 @@ import (
 	"context"
 )
 
-const completeRobloxChartsRun = `-- name: CompleteRobloxChartsRun :exec
+const completeRobloxChartsRun = `-- name: CompleteRobloxChartsRun :execrows
 UPDATE "roblox_charts_run"
 SET completed = true
-WHERE id = ?
+WHERE id = ? AND completed = false
 `
 
-func (q *Queries) CompleteRobloxChartsRun(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, completeRobloxChartsRun, id)
-	return err
+func (q *Queries) CompleteRobloxChartsRun(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.ExecContext(ctx, completeRobloxChartsRun, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const completeRobloxChartsSort = `-- name: CompleteRobloxChartsSort :exec

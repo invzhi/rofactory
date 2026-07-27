@@ -56,7 +56,7 @@ SELECT *
 FROM "roblox_charts_sort"
 WHERE run_id = ?;
 
--- name: CompleteRobloxChartsRun :exec
+-- name: CompleteRobloxChartsRun :execrows
 UPDATE "roblox_charts_run"
 SET completed = true
-WHERE id = ?;
+WHERE id = ? AND completed = false;

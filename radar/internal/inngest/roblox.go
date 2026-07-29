@@ -6,8 +6,10 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,6 +19,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/invzhi/rofactory/radar/config"
+	"github.com/invzhi/rofactory/radar/internal/mattermost"
 	"github.com/invzhi/rofactory/radar/internal/roblox"
 	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
@@ -229,7 +232,7 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
 	const duration = 24 * time.Hour
-	newGames, err := step.Run(ctx, "find-new-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
+	games, err := step.Run(ctx, "find-new-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
 		run, err := e.Queries.GetRobloxChartsRun(ctx, input.Event.Data.RunID)
 		if err != nil {
 			return nil, err
@@ -251,12 +254,12 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 		recentRunIDs := lo.Map(recentRuns, func(recentRun sqlc.RobloxChartsRun, _ int) string {
 			return recentRun.ID
 		})
-		recentRunUniverseIDs, err := e.Queries.GetRobloxChartsGamesInRuns(ctx, recentRunIDs)
+		recentRunUniverseIDs, err := e.Queries.GetRobloxChartsGameUniverseIDsInRuns(ctx, recentRunIDs)
 		if err != nil {
 			return nil, err
 		}
 
-		universeIDs, err := e.Queries.GetRobloxChartsGamesInRuns(ctx, []string{run.ID})
+		universeIDs, err := e.Queries.GetRobloxChartsGameUniverseIDsInRuns(ctx, []string{run.ID})
 		if err != nil {
 			return nil, err
 		}
@@ -271,35 +274,88 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 		return nil, err
 	}
 
-	if len(newGames) > 0 && len(e.Conf.MattermostWebhookURL) > 0 {
-		_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
-			var text strings.Builder
+	if len(e.Conf.MattermostWebhookURL) > 0 {
+		for _, game := range games {
+			_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
+				sorts, err := e.Queries.GetRobloxChartsGameSorts(ctx, sqlc.GetRobloxChartsGameSortsParams{
+					RunID:  input.Event.Data.RunID,
+					GameID: game.ID,
+				})
+				if err != nil {
+					return nil, err
+				}
 
-			_, _ = text.WriteString("New games:")
-			for _, game := range newGames {
-				_, _ = text.WriteString(game.Name)
-				_, _ = text.WriteString("\n")
-			}
+				sortDisplayNames := lo.Map(sorts, func(sort sqlc.RobloxChartsSort, _ int) string {
+					return sort.SortDisplayName
+				})
 
-			body, err := json.Marshal(struct {
-				Text string `json:"text"`
-			}{
-				Text: text.String(),
+				attachments := []mattermost.Attachment{
+					{
+						Fallback: game.Name,
+						Title:    game.Name,
+						Fields: []mattermost.Field{
+							{
+								Short: true,
+								Title: "Sorts",
+								Value: strings.Join(sortDisplayNames, ", "),
+							},
+							{
+								Short: true,
+								Title: "Genre",
+								Value: fmt.Sprintf("%s/%s/%s", game.Gerne, game.GerneL1, game.GerneL2),
+							},
+							{
+								Short: true,
+								Title: "Playing",
+								Value: strconv.FormatInt(game.Playing, 10),
+							},
+							{
+								Short: true,
+								Title: "Up Vote",
+								Value: strconv.FormatInt(game.TotalUpVotes, 10),
+							},
+							{
+								Short: true,
+								Title: "Down Vote",
+								Value: strconv.FormatInt(game.TotalDownVotes, 10),
+							},
+							{
+								Short: true,
+								Title: "Rating",
+								Value: fmt.Sprintf("%.2f", float64(game.TotalUpVotes)/float64(game.TotalUpVotes+game.TotalDownVotes)*100),
+							},
+							{
+								Short: true,
+								Title: "Created",
+								Value: game.CreatedAt,
+							},
+							{
+								Short: true,
+								Title: "Updated",
+								Value: game.UpdatedAt,
+							},
+						},
+					},
+				}
+
+				body, err := json.Marshal(mattermost.Webhook{
+					Attachments: attachments,
+				})
+				if err != nil {
+					return nil, err
+				}
+
+				resp, err := http.Post(e.Conf.MattermostWebhookURL, "application/json", bytes.NewReader(body))
+				if err != nil {
+					return nil, err
+				}
+				defer resp.Body.Close()
+
+				return io.ReadAll(resp.Body)
 			})
 			if err != nil {
 				return nil, err
 			}
-
-			resp, err := http.Post(e.Conf.MattermostWebhookURL, "application/json", bytes.NewReader(body))
-			if err != nil {
-				return nil, err
-			}
-			defer resp.Body.Close()
-
-			return io.ReadAll(resp.Body)
-		})
-		if err != nil {
-			return nil, err
 		}
 	}
 

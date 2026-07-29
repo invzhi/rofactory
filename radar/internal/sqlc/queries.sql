@@ -46,6 +46,11 @@ SELECT *
 FROM "roblox_charts_game"
 WHERE run_id = ? AND universe_id = ?;
 
+-- name: GetRobloxChartsGames :many
+SELECT *
+FROM "roblox_charts_game"
+WHERE run_id = ? AND universe_id IN (sqlc.slice(universe_ids));
+
 -- name: GetRobloxChartsRun :one
 SELECT *
 FROM "roblox_charts_run"
@@ -72,12 +77,13 @@ FROM "roblox_charts_run"
 WHERE id < sqlc.arg(until_id) AND event_id >= sqlc.arg(since_event_id) AND completed = true
 ORDER BY id DESC;
 
--- name: GetRobloxChartsGamesInRuns :many
+-- name: GetRobloxChartsGameUniverseIDsInRuns :many
 SELECT DISTINCT universe_id
 FROM "roblox_charts_game"
 WHERE run_id IN (sqlc.slice(run_ids));
 
--- name: GetRobloxChartsGames :many
-SELECT *
-FROM "roblox_charts_game"
-WHERE run_id = ? AND universe_id IN (sqlc.slice(universe_ids));
+-- name: GetRobloxChartsGameSorts :many
+SELECT roblox_charts_sort.*
+FROM "roblox_charts_sort_game"
+JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
+WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?;

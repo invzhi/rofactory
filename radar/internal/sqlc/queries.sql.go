@@ -263,6 +263,86 @@ func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGa
 	return i, err
 }
 
+const getRobloxChartsGameSorts = `-- name: GetRobloxChartsGameSorts :many
+SELECT roblox_charts_sort.id, roblox_charts_sort.run_id, roblox_charts_sort.sort_id, roblox_charts_sort.sort_display_name, roblox_charts_sort.completed
+FROM "roblox_charts_sort_game"
+JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
+WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?
+`
+
+type GetRobloxChartsGameSortsParams struct {
+	RunID  string `json:"run_id"`
+	GameID string `json:"game_id"`
+}
+
+func (q *Queries) GetRobloxChartsGameSorts(ctx context.Context, arg GetRobloxChartsGameSortsParams) ([]RobloxChartsSort, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxChartsGameSorts, arg.RunID, arg.GameID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxChartsSort
+	for rows.Next() {
+		var i RobloxChartsSort
+		if err := rows.Scan(
+			&i.ID,
+			&i.RunID,
+			&i.SortID,
+			&i.SortDisplayName,
+			&i.Completed,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getRobloxChartsGameUniverseIDsInRuns = `-- name: GetRobloxChartsGameUniverseIDsInRuns :many
+SELECT DISTINCT universe_id
+FROM "roblox_charts_game"
+WHERE run_id IN (/*SLICE:run_ids*/?)
+`
+
+func (q *Queries) GetRobloxChartsGameUniverseIDsInRuns(ctx context.Context, runIds []string) ([]int64, error) {
+	query := getRobloxChartsGameUniverseIDsInRuns
+	var queryParams []interface{}
+	if len(runIds) > 0 {
+		for _, v := range runIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:run_ids*/?", strings.Repeat(",?", len(runIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:run_ids*/?", "NULL", 1)
+	}
+	rows, err := q.db.QueryContext(ctx, query, queryParams...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var universe_id int64
+		if err := rows.Scan(&universe_id); err != nil {
+			return nil, err
+		}
+		items = append(items, universe_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getRobloxChartsGames = `-- name: GetRobloxChartsGames :many
 SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, gerne, gerne_l1, gerne_l2, created_at, updated_at
 FROM "roblox_charts_game"
@@ -311,45 +391,6 @@ func (q *Queries) GetRobloxChartsGames(ctx context.Context, arg GetRobloxChartsG
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const getRobloxChartsGamesInRuns = `-- name: GetRobloxChartsGamesInRuns :many
-SELECT DISTINCT universe_id
-FROM "roblox_charts_game"
-WHERE run_id IN (/*SLICE:run_ids*/?)
-`
-
-func (q *Queries) GetRobloxChartsGamesInRuns(ctx context.Context, runIds []string) ([]int64, error) {
-	query := getRobloxChartsGamesInRuns
-	var queryParams []interface{}
-	if len(runIds) > 0 {
-		for _, v := range runIds {
-			queryParams = append(queryParams, v)
-		}
-		query = strings.Replace(query, "/*SLICE:run_ids*/?", strings.Repeat(",?", len(runIds))[1:], 1)
-	} else {
-		query = strings.Replace(query, "/*SLICE:run_ids*/?", "NULL", 1)
-	}
-	rows, err := q.db.QueryContext(ctx, query, queryParams...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []int64
-	for rows.Next() {
-		var universe_id int64
-		if err := rows.Scan(&universe_id); err != nil {
-			return nil, err
-		}
-		items = append(items, universe_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

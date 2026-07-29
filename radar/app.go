@@ -23,7 +23,7 @@ func NewApp(appctx *config.AppContext) (*App, error) {
 	g.Add(run.SignalHandler(ctx, syscall.SIGINT, syscall.SIGTERM))
 
 	// Setup inngest server.
-	err := inngest.CreateFunctions(appctx)
+	err := inngest.LoadFunctions(appctx)
 	if err != nil {
 		return nil, err
 	}

@@ -46,6 +46,11 @@ SELECT *
 FROM "roblox_charts_game"
 WHERE run_id = ? AND universe_id = ?;
 
+-- name: GetRobloxChartsRun :one
+SELECT *
+FROM "roblox_charts_run"
+WHERE id = ?;
+
 -- name: CompleteRobloxChartsSort :exec
 UPDATE "roblox_charts_sort"
 SET completed = true
@@ -60,3 +65,19 @@ WHERE run_id = ?;
 UPDATE "roblox_charts_run"
 SET completed = true
 WHERE id = ? AND completed = false;
+
+-- name: GetRecentRobloxChartsRuns :many
+SELECT *
+FROM "roblox_charts_run"
+WHERE id < sqlc.arg(until_id) AND event_id >= sqlc.arg(since_event_id) AND completed = true
+ORDER BY id DESC;
+
+-- name: GetRobloxChartsGamesInRuns :many
+SELECT DISTINCT universe_id
+FROM "roblox_charts_game"
+WHERE run_id IN (sqlc.slice(run_ids));
+
+-- name: GetRobloxChartsGames :many
+SELECT *
+FROM "roblox_charts_game"
+WHERE run_id = ? AND universe_id IN (sqlc.slice(universe_ids));

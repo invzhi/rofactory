@@ -7,7 +7,7 @@ import (
 	"github.com/invzhi/rofactory/radar/config"
 )
 
-func CreateFunctions(appctx *config.AppContext) error {
+func LoadFunctions(appctx *config.AppContext) error {
 	executor := Executor{AppContext: appctx}
 
 	_, err := inngestgo.CreateFunction(
@@ -22,11 +22,19 @@ func CreateFunctions(appctx *config.AppContext) error {
 
 	_, err = inngestgo.CreateFunction(
 		appctx.Inngest,
-		inngestgo.FunctionOpts{
-			ID: "collect-roblox-charts-games",
-		},
+		inngestgo.FunctionOpts{ID: "collect-roblox-charts-games"},
 		inngestgo.EventTrigger("roblox/charts.sort.collected", nil),
 		executor.CollectRobloxChartsGames,
+	)
+	if err != nil {
+		return err
+	}
+
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "analyze-roblox-charts"},
+		inngestgo.EventTrigger("roblox/charts.run.completed", nil),
+		executor.AnalyzeRobloxCharts,
 	)
 	if err != nil {
 		return err

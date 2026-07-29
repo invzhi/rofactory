@@ -1,9 +1,14 @@
 package inngest
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -216,6 +221,85 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 			if err != nil {
 				return nil, err
 			}
+		}
+	}
+
+	return nil, nil
+}
+
+func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
+	const duration = 24 * time.Hour
+	newGames, err := step.Run(ctx, "find-new-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
+		run, err := e.Queries.GetRobloxChartsRun(ctx, input.Event.Data.RunID)
+		if err != nil {
+			return nil, err
+		}
+
+		eventTime, err := time.Parse(time.RFC3339, run.EventID)
+		if err != nil {
+			return nil, err
+		}
+
+		recentRuns, err := e.Queries.GetRecentRobloxChartsRuns(ctx, sqlc.GetRecentRobloxChartsRunsParams{
+			UntilID:      run.ID,
+			SinceEventID: eventTime.Add(-duration).Format(time.RFC3339),
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		recentRunIDs := lo.Map(recentRuns, func(recentRun sqlc.RobloxChartsRun, _ int) string {
+			return recentRun.ID
+		})
+		recentRunUniverseIDs, err := e.Queries.GetRobloxChartsGamesInRuns(ctx, recentRunIDs)
+		if err != nil {
+			return nil, err
+		}
+
+		universeIDs, err := e.Queries.GetRobloxChartsGamesInRuns(ctx, []string{run.ID})
+		if err != nil {
+			return nil, err
+		}
+
+		_, newGamesUniverseIDs := lo.Difference(recentRunUniverseIDs, universeIDs)
+		return e.Queries.GetRobloxChartsGames(ctx, sqlc.GetRobloxChartsGamesParams{
+			RunID:       run.ID,
+			UniverseIds: newGamesUniverseIDs,
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if len(newGames) > 0 && len(e.Conf.MattermostWebhookURL) > 0 {
+		_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
+			var text strings.Builder
+
+			_, _ = text.WriteString("New games:")
+			for _, game := range newGames {
+				_, _ = text.WriteString(game.Name)
+				_, _ = text.WriteString("\n")
+			}
+
+			body, err := json.Marshal(struct {
+				Text string `json:"text"`
+			}{
+				Text: text.String(),
+			})
+			if err != nil {
+				return nil, err
+			}
+
+			resp, err := http.Post(e.Conf.MattermostWebhookURL, "application/json", bytes.NewReader(body))
+			if err != nil {
+				return nil, err
+			}
+			defer resp.Body.Close()
+
+			return io.ReadAll(resp.Body)
+		})
+		if err != nil {
+			return nil, err
 		}
 	}
 

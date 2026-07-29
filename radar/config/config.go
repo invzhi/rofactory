@@ -14,10 +14,11 @@ import (
 )
 
 type Config struct {
-	Debug          bool   `conf:"default:false,env:DEBUG"`
-	InngestAddress string `conf:"default::3000,env:INNGEST_ADDRESS"`
-	RobloxProxyURL string `conf:"env:ROBLOX_PROXY"`
-	DatabaseURL    string `conf:"default:db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate,env:DATABASE_URL"`
+	Debug                bool   `conf:"default:false,env:DEBUG"`
+	InngestAddress       string `conf:"default::3000,env:INNGEST_ADDRESS"`
+	DatabaseURL          string `conf:"default:db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate,env:DATABASE_URL"`
+	RobloxProxyURL       string `conf:"env:ROBLOX_PROXY"`
+	MattermostWebhookURL string `conf:"env:MATTERMOST_WEBHOOK_URL"`
 }
 
 type AppContext struct {

@@ -1,5 +1,5 @@
 .PHONY: all
-all: build lint
+all: build lint clean
 
 .PHONY: build
 build:

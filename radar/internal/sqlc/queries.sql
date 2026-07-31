@@ -74,7 +74,7 @@ WHERE id = ? AND completed = false;
 -- name: GetRecentRobloxChartsRuns :many
 SELECT *
 FROM "roblox_charts_run"
-WHERE id < sqlc.arg(until_id) AND event_id >= sqlc.arg(since_event_id) AND completed = true
+WHERE id < sqlc.arg(until_id) AND event_ts >= sqlc.arg(since_event_ts) AND completed = true
 ORDER BY id DESC;
 
 -- name: GetRobloxChartsGameUniverseIDsInRuns :many

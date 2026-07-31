@@ -238,14 +238,14 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return nil, err
 		}
 
-		eventTime, err := time.Parse(time.RFC3339, run.EventID)
+		eventTime, err := time.Parse(time.RFC3339, run.EventTs)
 		if err != nil {
 			return nil, err
 		}
 
 		recentRuns, err := e.Queries.GetRecentRobloxChartsRuns(ctx, sqlc.GetRecentRobloxChartsRunsParams{
 			UntilID:      run.ID,
-			SinceEventID: eventTime.Add(-duration).Format(time.RFC3339),
+			SinceEventTs: eventTime.Add(-duration).Format(time.RFC3339),
 		})
 		if err != nil {
 			return nil, err

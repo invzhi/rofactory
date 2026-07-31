@@ -194,17 +194,17 @@ func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobl
 const getRecentRobloxChartsRuns = `-- name: GetRecentRobloxChartsRuns :many
 SELECT id, event_id, event_ts, session_id, completed
 FROM "roblox_charts_run"
-WHERE id < ?1 AND event_id >= ?2 AND completed = true
+WHERE id < ?1 AND event_ts >= ?2 AND completed = true
 ORDER BY id DESC
 `
 
 type GetRecentRobloxChartsRunsParams struct {
 	UntilID      string `json:"until_id"`
-	SinceEventID string `json:"since_event_id"`
+	SinceEventTs string `json:"since_event_ts"`
 }
 
 func (q *Queries) GetRecentRobloxChartsRuns(ctx context.Context, arg GetRecentRobloxChartsRunsParams) ([]RobloxChartsRun, error) {
-	rows, err := q.db.QueryContext(ctx, getRecentRobloxChartsRuns, arg.UntilID, arg.SinceEventID)
+	rows, err := q.db.QueryContext(ctx, getRecentRobloxChartsRuns, arg.UntilID, arg.SinceEventTs)
 	if err != nil {
 		return nil, err
 	}

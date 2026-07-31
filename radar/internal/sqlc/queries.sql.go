@@ -16,7 +16,7 @@ SET completed = true
 WHERE id = ? AND completed = false
 `
 
-func (q *Queries) CompleteRobloxChartsRun(ctx context.Context, id string) (int64, error) {
+func (q *Queries) CompleteRobloxChartsRun(ctx context.Context, id ID) (int64, error) {
 	result, err := q.db.ExecContext(ctx, completeRobloxChartsRun, id)
 	if err != nil {
 		return 0, err
@@ -30,7 +30,7 @@ SET completed = true
 WHERE id = ?
 `
 
-func (q *Queries) CompleteRobloxChartsSort(ctx context.Context, id string) error {
+func (q *Queries) CompleteRobloxChartsSort(ctx context.Context, id ID) error {
 	_, err := q.db.ExecContext(ctx, completeRobloxChartsSort, id)
 	return err
 }
@@ -67,8 +67,8 @@ VALUES (
 `
 
 type CreateRobloxChartsGameParams struct {
-	ID             string `json:"id"`
-	RunID          string `json:"run_id"`
+	ID             ID     `json:"id"`
+	RunID          ID     `json:"run_id"`
 	UniverseID     int64  `json:"universe_id"`
 	Name           string `json:"name"`
 	Playing        int64  `json:"playing"`
@@ -120,7 +120,7 @@ VALUES (?, ?, ?, ?) RETURNING id, event_id, event_ts, session_id, completed
 `
 
 type CreateRobloxChartsRunParams struct {
-	ID        string `json:"id"`
+	ID        ID     `json:"id"`
 	EventID   string `json:"event_id"`
 	EventTs   string `json:"event_ts"`
 	SessionID string `json:"session_id"`
@@ -150,8 +150,8 @@ VALUES (?, ?, ?, ?) RETURNING id, run_id, sort_id, sort_display_name, completed
 `
 
 type CreateRobloxChartsSortParams struct {
-	ID              string `json:"id"`
-	RunID           string `json:"run_id"`
+	ID              ID     `json:"id"`
+	RunID           ID     `json:"run_id"`
 	SortID          string `json:"sort_id"`
 	SortDisplayName string `json:"sort_display_name"`
 }
@@ -181,9 +181,9 @@ ON CONFLICT DO NOTHING
 `
 
 type CreateRobloxChartsSortGameParams struct {
-	RunID  string `json:"run_id"`
-	SortID string `json:"sort_id"`
-	GameID string `json:"game_id"`
+	RunID  ID `json:"run_id"`
+	SortID ID `json:"sort_id"`
+	GameID ID `json:"game_id"`
 }
 
 func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobloxChartsSortGameParams) error {
@@ -199,7 +199,7 @@ ORDER BY id DESC
 `
 
 type GetRecentRobloxChartsRunsParams struct {
-	UntilID      string `json:"until_id"`
+	UntilID      ID     `json:"until_id"`
 	SinceEventTs string `json:"since_event_ts"`
 }
 
@@ -239,8 +239,8 @@ WHERE run_id = ? AND universe_id = ?
 `
 
 type GetRobloxChartsGameParams struct {
-	RunID      string `json:"run_id"`
-	UniverseID int64  `json:"universe_id"`
+	RunID      ID    `json:"run_id"`
+	UniverseID int64 `json:"universe_id"`
 }
 
 func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGameParams) (RobloxChartsGame, error) {
@@ -271,8 +271,8 @@ WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?
 `
 
 type GetRobloxChartsGameSortsParams struct {
-	RunID  string `json:"run_id"`
-	GameID string `json:"game_id"`
+	RunID  ID `json:"run_id"`
+	GameID ID `json:"game_id"`
 }
 
 func (q *Queries) GetRobloxChartsGameSorts(ctx context.Context, arg GetRobloxChartsGameSortsParams) ([]RobloxChartsSort, error) {
@@ -310,7 +310,7 @@ FROM "roblox_charts_game"
 WHERE run_id IN (/*SLICE:run_ids*/?)
 `
 
-func (q *Queries) GetRobloxChartsGameUniverseIDsInRuns(ctx context.Context, runIds []string) ([]int64, error) {
+func (q *Queries) GetRobloxChartsGameUniverseIDsInRuns(ctx context.Context, runIds []ID) ([]int64, error) {
 	query := getRobloxChartsGameUniverseIDsInRuns
 	var queryParams []interface{}
 	if len(runIds) > 0 {
@@ -350,7 +350,7 @@ WHERE run_id = ? AND universe_id IN (/*SLICE:universe_ids*/?)
 `
 
 type GetRobloxChartsGamesParams struct {
-	RunID       string  `json:"run_id"`
+	RunID       ID      `json:"run_id"`
 	UniverseIds []int64 `json:"universe_ids"`
 }
 
@@ -407,7 +407,7 @@ FROM "roblox_charts_run"
 WHERE id = ?
 `
 
-func (q *Queries) GetRobloxChartsRun(ctx context.Context, id string) (RobloxChartsRun, error) {
+func (q *Queries) GetRobloxChartsRun(ctx context.Context, id ID) (RobloxChartsRun, error) {
 	row := q.db.QueryRowContext(ctx, getRobloxChartsRun, id)
 	var i RobloxChartsRun
 	err := row.Scan(
@@ -426,7 +426,7 @@ FROM "roblox_charts_sort"
 WHERE run_id = ?
 `
 
-func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID string) ([]RobloxChartsSort, error) {
+func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxChartsSort, error) {
 	rows, err := q.db.QueryContext(ctx, getRobloxChartsSorts, runID)
 	if err != nil {
 		return nil, err

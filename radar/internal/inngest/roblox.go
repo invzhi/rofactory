@@ -27,8 +27,8 @@ import (
 type Executor struct{ *config.AppContext }
 
 type RobloxChartsSortCollected struct {
-	RunID         string      `json:"runId"`
-	CreatedSortID string      `json:"createdSortId"`
+	RunID         sqlc.ID     `json:"runId"`
+	CreatedSortID sqlc.ID     `json:"createdSortId"`
 	Sort          roblox.Sort `json:"sort"`
 }
 
@@ -107,7 +107,7 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 }
 
 type RobloxChartsRunCompleted struct {
-	RunID string `json:"runId"`
+	RunID sqlc.ID `json:"runId"`
 }
 
 func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
@@ -251,7 +251,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return nil, err
 		}
 
-		recentRunIDs := lo.Map(recentRuns, func(recentRun sqlc.RobloxChartsRun, _ int) string {
+		recentRunIDs := lo.Map(recentRuns, func(recentRun sqlc.RobloxChartsRun, _ int) sqlc.ID {
 			return recentRun.ID
 		})
 		recentRunUniverseIDs, err := e.Queries.GetRobloxChartsGameUniverseIDsInRuns(ctx, recentRunIDs)
@@ -259,7 +259,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return nil, err
 		}
 
-		universeIDs, err := e.Queries.GetRobloxChartsGameUniverseIDsInRuns(ctx, []string{run.ID})
+		universeIDs, err := e.Queries.GetRobloxChartsGameUniverseIDsInRuns(ctx, []sqlc.ID{run.ID})
 		if err != nil {
 			return nil, err
 		}

@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_run" (
     event_id   TEXT    NOT NULL,
     event_ts   TEXT    NOT NULL,
     session_id TEXT    NOT NULL,
-    completed  BOOLEAN NOT NULL
+    completed  BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE IF NOT EXISTS "roblox_charts_sort" (
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort" (
 
     sort_id           TEXT    NOT NULL,
     sort_display_name TEXT    NOT NULL,
-    completed         BOOLEAN NOT NULL
+    completed         BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_charts_sort_idx" ON "roblox_charts_sort" (run_id, sort_id);

@@ -5,8 +5,8 @@
 package sqlc
 
 type RobloxChartsGame struct {
-	ID             string `json:"id"`
-	RunID          string `json:"run_id"`
+	ID             ID     `json:"id"`
+	RunID          ID     `json:"run_id"`
 	UniverseID     int64  `json:"universe_id"`
 	Name           string `json:"name"`
 	Playing        int64  `json:"playing"`
@@ -20,7 +20,7 @@ type RobloxChartsGame struct {
 }
 
 type RobloxChartsRun struct {
-	ID        string `json:"id"`
+	ID        ID     `json:"id"`
 	EventID   string `json:"event_id"`
 	EventTs   string `json:"event_ts"`
 	SessionID string `json:"session_id"`
@@ -28,15 +28,15 @@ type RobloxChartsRun struct {
 }
 
 type RobloxChartsSort struct {
-	ID              string `json:"id"`
-	RunID           string `json:"run_id"`
+	ID              ID     `json:"id"`
+	RunID           ID     `json:"run_id"`
 	SortID          string `json:"sort_id"`
 	SortDisplayName string `json:"sort_display_name"`
 	Completed       bool   `json:"completed"`
 }
 
 type RobloxChartsSortGame struct {
-	RunID  string `json:"run_id"`
-	SortID string `json:"sort_id"`
-	GameID string `json:"game_id"`
+	RunID  ID `json:"run_id"`
+	SortID ID `json:"sort_id"`
+	GameID ID `json:"game_id"`
 }

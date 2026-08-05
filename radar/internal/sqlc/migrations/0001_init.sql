@@ -1,4 +1,4 @@
--- +goose Up
+-- +goose up
 CREATE TABLE IF NOT EXISTS "roblox_charts_run" (
     id         TEXT NOT NULL PRIMARY KEY,
     event_id   TEXT NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort_game" (
     PRIMARY KEY(run_id, sort_id, game_id)
 );
 
--- +goose Down
+-- +goose down
 DROP TABLE IF EXISTS "roblox_charts_run";
 DROP TABLE IF EXISTS "roblox_charts_sort";
 DROP TABLE IF EXISTS "roblox_charts_game";

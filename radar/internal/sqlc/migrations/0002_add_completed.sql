@@ -1,4 +1,4 @@
--- +goose Up
+-- +goose up
 ALTER TABLE "roblox_charts_run"
 ADD COLUMN completed BOOLEAN NOT NULL DEFAULT FALSE;
 
@@ -11,7 +11,7 @@ SET completed = TRUE;
 UPDATE "roblox_charts_sort"
 SET completed = TRUE;
 
--- +goose Down
+-- +goose down
 ALTER TABLE "roblox_charts_sort"
 DROP COLUMN completed;
 

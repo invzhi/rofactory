@@ -47,7 +47,7 @@ func TestClientGetGameRecommendations(t *testing.T) {
 
 	ctx := context.Background()
 	req := roblox.GetGameRecommendationsReq{
-		UniverseID: "6035872082",
+		UniverseID: 6035872082,
 	}
 	resp, err := client.GetGameRecommendations(ctx, &req)
 	require.NoError(t, err)

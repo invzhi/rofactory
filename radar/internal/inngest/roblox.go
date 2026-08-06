@@ -9,10 +9,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	mapset "github.com/deckarep/golang-set/v2"
 	"github.com/google/uuid"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
@@ -116,8 +118,7 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	universeIDs := lo.Map(input.Event.Data.Sort.Games, func(game roblox.SortGame, _ int) int64 {
 		return game.UniverseID
 	})
-	// Maximum number of universe IDs for request is 50.
-	for _, universeIDs := range lo.Chunk(universeIDs, 50) {
+	for _, universeIDs := range lo.Chunk(universeIDs, roblox.MaxNumberOfUniverseIDs) {
 		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
 			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
 				UniverseIDs: universeIDs,
@@ -230,10 +231,10 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	return nil, nil
 }
 
-func isCandidate(game sqlc.RobloxChartsGame) bool {
-	return game.CreatedAt.After(time.Now().AddDate(0, -6, 0)) &&
-		(lo.Contains([]string{"Fighting", "RPG"}, game.Genre) ||
-			lo.Contains([]string{"Simulation", "Strategy", "RPG"}, game.GenreL1))
+func isCandidateGame(createdAt time.Time, genre, genreL1 string) bool {
+	return createdAt.After(time.Now().AddDate(0, -6, 0)) &&
+		(lo.Contains([]string{"Fighting", "RPG"}, genre) ||
+			lo.Contains([]string{"Simulation", "Strategy", "RPG"}, genreL1))
 }
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
@@ -282,7 +283,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 	if len(e.Conf.MattermostWebhookURL) > 0 {
 		for _, game := range games {
-			if !isCandidate(game) {
+			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
 				continue
 			}
 
@@ -378,20 +379,20 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 }
 
 func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
-	return step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
-		games, err := e.Queries.GetRobloxChartsGamesInRun(ctx, input.Event.Data.RunID)
-		if err != nil {
-			return nil, err
-		}
+	games, err := step.Run(ctx, "get-collected-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
+		return e.Queries.GetRobloxChartsGamesInRun(ctx, input.Event.Data.RunID)
+	})
+	if err != nil {
+		return nil, err
+	}
 
-		// TODO: recommandation
-
+	_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
 		for _, game := range games {
-			if !isCandidate(game) {
+			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
 				continue
 			}
 
-			err = e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
+			err := e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
 				ID:         sqlc.NewID(),
 				UniverseID: game.UniverseID,
 			})
@@ -401,4 +402,59 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 		}
 		return nil, nil
 	})
+	if err != nil {
+		return nil, err
+	}
+
+	universeIDs := mapset.NewSet[int64]()
+	for _, game := range games {
+		if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
+			continue
+		}
+
+		resp, err := step.Run(ctx, "get-game-recommendations", func(ctx context.Context) (*roblox.GetGameRecommendationsResp, error) {
+			return e.Roblox.GetGameRecommendations(ctx, &roblox.GetGameRecommendationsReq{
+				UniverseID: game.UniverseID,
+			})
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		for _, recommendation := range resp.Games {
+			universeIDs.Add(recommendation.UniverseID)
+		}
+	}
+
+	universeIDList := universeIDs.ToSlice()
+	slices.Sort(universeIDList)
+	for _, universeIDs := range lo.Chunk(universeIDList, roblox.MaxNumberOfUniverseIDs) {
+		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
+			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
+				UniverseIDs: universeIDs,
+			})
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
+			for _, game := range resp.Games {
+				if !isCandidateGame(game.Created, game.Genre, game.GenreL1) {
+					continue
+				}
+
+				err = e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
+					ID:         sqlc.NewID(),
+					UniverseID: game.ID,
+				})
+				if err != nil {
+					return nil, err
+				}
+			}
+			return nil, nil
+		})
+	}
+
+	return nil, nil
 }

@@ -45,6 +45,8 @@ func (c *Client) GetSorts(ctx context.Context, req *GetSortsReq) (*GetSortsResp,
 	return &result, nil
 }
 
+const MaxNumberOfUniverseIDs = 50
+
 type GetGamesReq struct {
 	UniverseIDs []int64
 }
@@ -97,7 +99,7 @@ func (c *Client) GetGame(ctx context.Context, req *GetGameReq) (*Game, error) {
 }
 
 type GetGameRecommendationsReq struct {
-	UniverseID string
+	UniverseID int64
 }
 
 type GetGameRecommendationsResp struct {
@@ -111,7 +113,7 @@ func (c *Client) GetGameRecommendations(ctx context.Context, req *GetGameRecomme
 	resp, err := c.games.R().
 		SetContext(ctx).
 		SetResult(&result).
-		SetPathParam("universeID", req.UniverseID).
+		SetPathParam("universeID", strconv.FormatInt(req.UniverseID, 10)).
 		SetQueryParam("urlLocale", "en_us").
 		SetQueryParam("maxRows", "6").
 		Get("/v1/games/recommendations/game/{universeID}")

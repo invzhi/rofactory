@@ -4,27 +4,31 @@
 
 package sqlc
 
+import (
+	"time"
+)
+
 type RobloxChartsGame struct {
-	ID             ID     `json:"id"`
-	RunID          ID     `json:"run_id"`
-	UniverseID     int64  `json:"universe_id"`
-	Name           string `json:"name"`
-	Playing        int64  `json:"playing"`
-	TotalUpVotes   int64  `json:"total_up_votes"`
-	TotalDownVotes int64  `json:"total_down_votes"`
-	Gerne          string `json:"gerne"`
-	GerneL1        string `json:"gerne_l1"`
-	GerneL2        string `json:"gerne_l2"`
-	CreatedAt      string `json:"created_at"`
-	UpdatedAt      string `json:"updated_at"`
+	ID             ID        `json:"id"`
+	RunID          ID        `json:"run_id"`
+	UniverseID     int64     `json:"universe_id"`
+	Name           string    `json:"name"`
+	Playing        int64     `json:"playing"`
+	TotalUpVotes   int64     `json:"total_up_votes"`
+	TotalDownVotes int64     `json:"total_down_votes"`
+	Genre          string    `json:"genre"`
+	GenreL1        string    `json:"genre_l1"`
+	GenreL2        string    `json:"genre_l2"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type RobloxChartsRun struct {
-	ID        ID     `json:"id"`
-	EventID   string `json:"event_id"`
-	EventTs   string `json:"event_ts"`
-	SessionID string `json:"session_id"`
-	Completed bool   `json:"completed"`
+	ID        ID        `json:"id"`
+	EventID   string    `json:"event_id"`
+	EventTs   time.Time `json:"event_ts"`
+	SessionID string    `json:"session_id"`
+	Completed bool      `json:"completed"`
 }
 
 type RobloxChartsSort struct {
@@ -39,4 +43,24 @@ type RobloxChartsSortGame struct {
 	RunID  ID `json:"run_id"`
 	SortID ID `json:"sort_id"`
 	GameID ID `json:"game_id"`
+}
+
+type RobloxGame struct {
+	ID             ID        `json:"id"`
+	RunID          ID        `json:"run_id"`
+	UniverseID     int64     `json:"universe_id"`
+	Name           string    `json:"name"`
+	Playing        int64     `json:"playing"`
+	TotalUpVotes   int64     `json:"total_up_votes"`
+	TotalDownVotes int64     `json:"total_down_votes"`
+	Genre          string    `json:"genre"`
+	GenreL1        string    `json:"genre_l1"`
+	GenreL2        string    `json:"genre_l2"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+type RobloxWatchedGame struct {
+	ID         ID    `json:"id"`
+	UniverseID int64 `json:"universe_id"`
 }

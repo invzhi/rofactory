@@ -40,5 +40,15 @@ func LoadFunctions(appctx *config.AppContext) error {
 		return err
 	}
 
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "add-roblox-watched-games"},
+		inngestgo.EventTrigger("roblox/charts.run.completed", nil),
+		executor.AddRobloxWatchedGames,
+	)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

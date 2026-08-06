@@ -41,7 +41,7 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 		return e.Queries.CreateRobloxChartsRun(ctx, sqlc.CreateRobloxChartsRunParams{
 			ID:        sqlc.NewID(),
 			EventID:   eventID,
-			EventTs:   time.UnixMilli(input.Event.Timestamp).Format(time.RFC3339),
+			EventTs:   time.UnixMilli(input.Event.Timestamp),
 			SessionID: uuid.New().String(),
 		})
 	})
@@ -156,11 +156,11 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 						Playing:        game.PlayerCount,
 						TotalUpVotes:   game.TotalUpVotes,
 						TotalDownVotes: game.TotalDownVotes,
-						Gerne:          detail.Genre,
-						GerneL1:        detail.GenreL1,
-						GerneL2:        detail.GenreL2,
-						CreatedAt:      detail.Created.Format(time.RFC3339),
-						UpdatedAt:      detail.Updated.Format(time.RFC3339),
+						Genre:          detail.Genre,
+						GenreL1:        detail.GenreL1,
+						GenreL2:        detail.GenreL2,
+						CreatedAt:      detail.Created,
+						UpdatedAt:      detail.Updated,
 					})
 					if err != nil {
 						return err
@@ -230,25 +230,31 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	return nil, nil
 }
 
+func isCandidate(game sqlc.RobloxChartsGame) bool {
+	return game.CreatedAt.After(time.Now().AddDate(0, -6, 0)) &&
+		(lo.Contains([]string{"Fighting", "RPG"}, game.Genre) ||
+			lo.Contains([]string{"Simulation", "Strategy", "RPG"}, game.GenreL1))
+}
+
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
-	const duration = 24 * time.Hour
 	games, err := step.Run(ctx, "find-new-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
 		run, err := e.Queries.GetRobloxChartsRun(ctx, input.Event.Data.RunID)
 		if err != nil {
 			return nil, err
 		}
 
-		eventTime, err := time.Parse(time.RFC3339, run.EventTs)
+		const duration = 24 * time.Hour
+		recentRuns, err := e.Queries.GetRecentRobloxChartsRuns(ctx, sqlc.GetRecentRobloxChartsRunsParams{
+			UntilID:      run.ID,
+			SinceEventTs: run.EventTs.Add(-duration).Truncate(time.Hour),
+		})
 		if err != nil {
 			return nil, err
 		}
 
-		recentRuns, err := e.Queries.GetRecentRobloxChartsRuns(ctx, sqlc.GetRecentRobloxChartsRunsParams{
-			UntilID:      run.ID,
-			SinceEventTs: eventTime.Add(-duration).Format(time.RFC3339),
-		})
-		if err != nil {
-			return nil, err
+		// Skip analyze if historical data is not enough.
+		if len(recentRuns) < 24 {
+			return nil, nil
 		}
 
 		recentRunIDs := lo.Map(recentRuns, func(recentRun sqlc.RobloxChartsRun, _ int) sqlc.ID {
@@ -264,10 +270,10 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			return nil, err
 		}
 
-		_, newGamesUniverseIDs := lo.Difference(recentRunUniverseIDs, universeIDs)
+		_, universeIDsOfNewGames := lo.Difference(recentRunUniverseIDs, universeIDs)
 		return e.Queries.GetRobloxChartsGames(ctx, sqlc.GetRobloxChartsGamesParams{
 			RunID:       run.ID,
-			UniverseIds: newGamesUniverseIDs,
+			UniverseIds: universeIDsOfNewGames,
 		})
 	})
 	if err != nil {
@@ -276,6 +282,10 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 	if len(e.Conf.MattermostWebhookURL) > 0 {
 		for _, game := range games {
+			if !isCandidate(game) {
+				continue
+			}
+
 			_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
 				sorts, err := e.Queries.GetRobloxChartsGameSorts(ctx, sqlc.GetRobloxChartsGameSortsParams{
 					RunID:  input.Event.Data.RunID,
@@ -291,9 +301,14 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 				attachments := []mattermost.Attachment{
 					{
-						Fallback: game.Name,
-						Title:    game.Name,
+						Fallback: "New Game in Sorts",
+						Title:    "New Game in Sorts",
 						Fields: []mattermost.Field{
+							{
+								Short: true,
+								Title: "Name",
+								Value: game.Name,
+							},
 							{
 								Short: true,
 								Title: "Sorts",
@@ -302,7 +317,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 							{
 								Short: true,
 								Title: "Genre",
-								Value: fmt.Sprintf("%s/%s/%s", game.Gerne, game.GerneL1, game.GerneL2),
+								Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
 							},
 							{
 								Short: true,
@@ -327,12 +342,12 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 							{
 								Short: true,
 								Title: "Created",
-								Value: game.CreatedAt,
+								Value: game.CreatedAt.Format(time.RFC3339),
 							},
 							{
 								Short: true,
 								Title: "Updated",
-								Value: game.UpdatedAt,
+								Value: game.UpdatedAt.Format(time.RFC3339),
 							},
 						},
 					},
@@ -360,4 +375,30 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 	}
 
 	return nil, nil
+}
+
+func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
+	return step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
+		games, err := e.Queries.GetRobloxChartsGamesInRun(ctx, input.Event.Data.RunID)
+		if err != nil {
+			return nil, err
+		}
+
+		// TODO: recommandation
+
+		for _, game := range games {
+			if !isCandidate(game) {
+				continue
+			}
+
+			err = e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
+				ID:         sqlc.NewID(),
+				UniverseID: game.UniverseID,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+		return nil, nil
+	})
 }

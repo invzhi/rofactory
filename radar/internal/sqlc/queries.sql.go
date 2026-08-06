@@ -8,6 +8,7 @@ package sqlc
 import (
 	"context"
 	"strings"
+	"time"
 )
 
 const completeRobloxChartsRun = `-- name: CompleteRobloxChartsRun :execrows
@@ -44,9 +45,9 @@ INSERT INTO "roblox_charts_game" (
     playing,
     total_up_votes,
     total_down_votes,
-    gerne,
-    gerne_l1,
-    gerne_l2,
+    genre,
+    genre_l1,
+    genre_l2,
     created_at,
     updated_at
 )
@@ -63,22 +64,22 @@ VALUES (
     ?,
     ?,
     ?
-) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, gerne, gerne_l1, gerne_l2, created_at, updated_at
+) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
 `
 
 type CreateRobloxChartsGameParams struct {
-	ID             ID     `json:"id"`
-	RunID          ID     `json:"run_id"`
-	UniverseID     int64  `json:"universe_id"`
-	Name           string `json:"name"`
-	Playing        int64  `json:"playing"`
-	TotalUpVotes   int64  `json:"total_up_votes"`
-	TotalDownVotes int64  `json:"total_down_votes"`
-	Gerne          string `json:"gerne"`
-	GerneL1        string `json:"gerne_l1"`
-	GerneL2        string `json:"gerne_l2"`
-	CreatedAt      string `json:"created_at"`
-	UpdatedAt      string `json:"updated_at"`
+	ID             ID        `json:"id"`
+	RunID          ID        `json:"run_id"`
+	UniverseID     int64     `json:"universe_id"`
+	Name           string    `json:"name"`
+	Playing        int64     `json:"playing"`
+	TotalUpVotes   int64     `json:"total_up_votes"`
+	TotalDownVotes int64     `json:"total_down_votes"`
+	Genre          string    `json:"genre"`
+	GenreL1        string    `json:"genre_l1"`
+	GenreL2        string    `json:"genre_l2"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 func (q *Queries) CreateRobloxChartsGame(ctx context.Context, arg CreateRobloxChartsGameParams) (RobloxChartsGame, error) {
@@ -90,9 +91,9 @@ func (q *Queries) CreateRobloxChartsGame(ctx context.Context, arg CreateRobloxCh
 		arg.Playing,
 		arg.TotalUpVotes,
 		arg.TotalDownVotes,
-		arg.Gerne,
-		arg.GerneL1,
-		arg.GerneL2,
+		arg.Genre,
+		arg.GenreL1,
+		arg.GenreL2,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -105,9 +106,9 @@ func (q *Queries) CreateRobloxChartsGame(ctx context.Context, arg CreateRobloxCh
 		&i.Playing,
 		&i.TotalUpVotes,
 		&i.TotalDownVotes,
-		&i.Gerne,
-		&i.GerneL1,
-		&i.GerneL2,
+		&i.Genre,
+		&i.GenreL1,
+		&i.GenreL2,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -120,10 +121,10 @@ VALUES (?, ?, ?, ?) RETURNING id, event_id, event_ts, session_id, completed
 `
 
 type CreateRobloxChartsRunParams struct {
-	ID        ID     `json:"id"`
-	EventID   string `json:"event_id"`
-	EventTs   string `json:"event_ts"`
-	SessionID string `json:"session_id"`
+	ID        ID        `json:"id"`
+	EventID   string    `json:"event_id"`
+	EventTs   time.Time `json:"event_ts"`
+	SessionID string    `json:"session_id"`
 }
 
 func (q *Queries) CreateRobloxChartsRun(ctx context.Context, arg CreateRobloxChartsRunParams) (RobloxChartsRun, error) {
@@ -191,6 +192,101 @@ func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobl
 	return err
 }
 
+const createRobloxGame = `-- name: CreateRobloxGame :one
+INSERT INTO "roblox_game" (
+    id,
+    run_id,
+    universe_id,
+    name,
+    playing,
+    total_up_votes,
+    total_down_votes,
+    genre,
+    genre_l1,
+    genre_l2,
+    created_at,
+    updated_at
+)
+VALUES (
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?
+) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
+`
+
+type CreateRobloxGameParams struct {
+	ID             ID        `json:"id"`
+	RunID          ID        `json:"run_id"`
+	UniverseID     int64     `json:"universe_id"`
+	Name           string    `json:"name"`
+	Playing        int64     `json:"playing"`
+	TotalUpVotes   int64     `json:"total_up_votes"`
+	TotalDownVotes int64     `json:"total_down_votes"`
+	Genre          string    `json:"genre"`
+	GenreL1        string    `json:"genre_l1"`
+	GenreL2        string    `json:"genre_l2"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+func (q *Queries) CreateRobloxGame(ctx context.Context, arg CreateRobloxGameParams) (RobloxGame, error) {
+	row := q.db.QueryRowContext(ctx, createRobloxGame,
+		arg.ID,
+		arg.RunID,
+		arg.UniverseID,
+		arg.Name,
+		arg.Playing,
+		arg.TotalUpVotes,
+		arg.TotalDownVotes,
+		arg.Genre,
+		arg.GenreL1,
+		arg.GenreL2,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+	)
+	var i RobloxGame
+	err := row.Scan(
+		&i.ID,
+		&i.RunID,
+		&i.UniverseID,
+		&i.Name,
+		&i.Playing,
+		&i.TotalUpVotes,
+		&i.TotalDownVotes,
+		&i.Genre,
+		&i.GenreL1,
+		&i.GenreL2,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createRobloxWatchedGame = `-- name: CreateRobloxWatchedGame :exec
+INSERT INTO "roblox_watched_game" (id, universe_id)
+VALUES (?, ?)
+ON CONFLICT DO NOTHING
+`
+
+type CreateRobloxWatchedGameParams struct {
+	ID         ID    `json:"id"`
+	UniverseID int64 `json:"universe_id"`
+}
+
+func (q *Queries) CreateRobloxWatchedGame(ctx context.Context, arg CreateRobloxWatchedGameParams) error {
+	_, err := q.db.ExecContext(ctx, createRobloxWatchedGame, arg.ID, arg.UniverseID)
+	return err
+}
+
 const getRecentRobloxChartsRuns = `-- name: GetRecentRobloxChartsRuns :many
 SELECT id, event_id, event_ts, session_id, completed
 FROM "roblox_charts_run"
@@ -199,8 +295,8 @@ ORDER BY id DESC
 `
 
 type GetRecentRobloxChartsRunsParams struct {
-	UntilID      ID     `json:"until_id"`
-	SinceEventTs string `json:"since_event_ts"`
+	UntilID      ID        `json:"until_id"`
+	SinceEventTs time.Time `json:"since_event_ts"`
 }
 
 func (q *Queries) GetRecentRobloxChartsRuns(ctx context.Context, arg GetRecentRobloxChartsRunsParams) ([]RobloxChartsRun, error) {
@@ -233,7 +329,7 @@ func (q *Queries) GetRecentRobloxChartsRuns(ctx context.Context, arg GetRecentRo
 }
 
 const getRobloxChartsGame = `-- name: GetRobloxChartsGame :one
-SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, gerne, gerne_l1, gerne_l2, created_at, updated_at
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
 FROM "roblox_charts_game"
 WHERE run_id = ? AND universe_id = ?
 `
@@ -254,9 +350,9 @@ func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGa
 		&i.Playing,
 		&i.TotalUpVotes,
 		&i.TotalDownVotes,
-		&i.Gerne,
-		&i.GerneL1,
-		&i.GerneL2,
+		&i.Genre,
+		&i.GenreL1,
+		&i.GenreL2,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -344,7 +440,7 @@ func (q *Queries) GetRobloxChartsGameUniverseIDsInRuns(ctx context.Context, runI
 }
 
 const getRobloxChartsGames = `-- name: GetRobloxChartsGames :many
-SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, gerne, gerne_l1, gerne_l2, created_at, updated_at
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
 FROM "roblox_charts_game"
 WHERE run_id = ? AND universe_id IN (/*SLICE:universe_ids*/?)
 `
@@ -382,9 +478,51 @@ func (q *Queries) GetRobloxChartsGames(ctx context.Context, arg GetRobloxChartsG
 			&i.Playing,
 			&i.TotalUpVotes,
 			&i.TotalDownVotes,
-			&i.Gerne,
-			&i.GerneL1,
-			&i.GerneL2,
+			&i.Genre,
+			&i.GenreL1,
+			&i.GenreL2,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getRobloxChartsGamesInRun = `-- name: GetRobloxChartsGamesInRun :many
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
+FROM "roblox_charts_game"
+WHERE run_id = ?
+`
+
+func (q *Queries) GetRobloxChartsGamesInRun(ctx context.Context, runID ID) ([]RobloxChartsGame, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxChartsGamesInRun, runID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxChartsGame
+	for rows.Next() {
+		var i RobloxChartsGame
+		if err := rows.Scan(
+			&i.ID,
+			&i.RunID,
+			&i.UniverseID,
+			&i.Name,
+			&i.Playing,
+			&i.TotalUpVotes,
+			&i.TotalDownVotes,
+			&i.Genre,
+			&i.GenreL1,
+			&i.GenreL2,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {

@@ -15,9 +15,44 @@ INSERT INTO "roblox_charts_game" (
     playing,
     total_up_votes,
     total_down_votes,
-    gerne,
-    gerne_l1,
-    gerne_l2,
+    genre,
+    genre_l1,
+    genre_l2,
+    created_at,
+    updated_at
+)
+VALUES (
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?,
+    ?
+) RETURNING *;
+
+-- name: CreateRobloxWatchedGame :exec
+INSERT INTO "roblox_watched_game" (id, universe_id)
+VALUES (?, ?)
+ON CONFLICT DO NOTHING;
+
+-- name: CreateRobloxGame :one
+INSERT INTO "roblox_game" (
+    id,
+    run_id,
+    universe_id,
+    name,
+    playing,
+    total_up_votes,
+    total_down_votes,
+    genre,
+    genre_l1,
+    genre_l2,
     created_at,
     updated_at
 )
@@ -45,6 +80,11 @@ ON CONFLICT DO NOTHING;
 SELECT *
 FROM "roblox_charts_game"
 WHERE run_id = ? AND universe_id = ?;
+
+-- name: GetRobloxChartsGamesInRun :many
+SELECT *
+FROM "roblox_charts_game"
+WHERE run_id = ?;
 
 -- name: GetRobloxChartsGames :many
 SELECT *

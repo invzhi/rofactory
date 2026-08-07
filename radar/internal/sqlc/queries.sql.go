@@ -192,8 +192,24 @@ func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobl
 	return err
 }
 
-const createRobloxGame = `-- name: CreateRobloxGame :one
-INSERT INTO "roblox_game" (
+const createRobloxWatchedGame = `-- name: CreateRobloxWatchedGame :exec
+INSERT INTO "roblox_watched_game" (id, universe_id)
+VALUES (?, ?)
+ON CONFLICT DO NOTHING
+`
+
+type CreateRobloxWatchedGameParams struct {
+	ID         ID    `json:"id"`
+	UniverseID int64 `json:"universe_id"`
+}
+
+func (q *Queries) CreateRobloxWatchedGame(ctx context.Context, arg CreateRobloxWatchedGameParams) error {
+	_, err := q.db.ExecContext(ctx, createRobloxWatchedGame, arg.ID, arg.UniverseID)
+	return err
+}
+
+const createRobloxWatchedGameSnapshot = `-- name: CreateRobloxWatchedGameSnapshot :one
+INSERT INTO "roblox_watched_game_snapshot" (
     id,
     run_id,
     universe_id,
@@ -223,7 +239,7 @@ VALUES (
 ) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
 `
 
-type CreateRobloxGameParams struct {
+type CreateRobloxWatchedGameSnapshotParams struct {
 	ID             ID        `json:"id"`
 	RunID          ID        `json:"run_id"`
 	UniverseID     int64     `json:"universe_id"`
@@ -238,8 +254,8 @@ type CreateRobloxGameParams struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-func (q *Queries) CreateRobloxGame(ctx context.Context, arg CreateRobloxGameParams) (RobloxGame, error) {
-	row := q.db.QueryRowContext(ctx, createRobloxGame,
+func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg CreateRobloxWatchedGameSnapshotParams) (RobloxWatchedGameSnapshot, error) {
+	row := q.db.QueryRowContext(ctx, createRobloxWatchedGameSnapshot,
 		arg.ID,
 		arg.RunID,
 		arg.UniverseID,
@@ -253,7 +269,7 @@ func (q *Queries) CreateRobloxGame(ctx context.Context, arg CreateRobloxGamePara
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
-	var i RobloxGame
+	var i RobloxWatchedGameSnapshot
 	err := row.Scan(
 		&i.ID,
 		&i.RunID,
@@ -271,20 +287,22 @@ func (q *Queries) CreateRobloxGame(ctx context.Context, arg CreateRobloxGamePara
 	return i, err
 }
 
-const createRobloxWatchedGame = `-- name: CreateRobloxWatchedGame :exec
-INSERT INTO "roblox_watched_game" (id, universe_id)
-VALUES (?, ?)
-ON CONFLICT DO NOTHING
+const createRobloxWatchedRun = `-- name: CreateRobloxWatchedRun :one
+INSERT INTO "roblox_watched_run" (id, event_id, event_ts)
+VALUES (?, ?, ?) RETURNING id, event_id, event_ts
 `
 
-type CreateRobloxWatchedGameParams struct {
-	ID         ID    `json:"id"`
-	UniverseID int64 `json:"universe_id"`
+type CreateRobloxWatchedRunParams struct {
+	ID      ID        `json:"id"`
+	EventID string    `json:"event_id"`
+	EventTs time.Time `json:"event_ts"`
 }
 
-func (q *Queries) CreateRobloxWatchedGame(ctx context.Context, arg CreateRobloxWatchedGameParams) error {
-	_, err := q.db.ExecContext(ctx, createRobloxWatchedGame, arg.ID, arg.UniverseID)
-	return err
+func (q *Queries) CreateRobloxWatchedRun(ctx context.Context, arg CreateRobloxWatchedRunParams) (RobloxWatchedRun, error) {
+	row := q.db.QueryRowContext(ctx, createRobloxWatchedRun, arg.ID, arg.EventID, arg.EventTs)
+	var i RobloxWatchedRun
+	err := row.Scan(&i.ID, &i.EventID, &i.EventTs)
+	return i, err
 }
 
 const getRecentRobloxChartsRuns = `-- name: GetRecentRobloxChartsRuns :many
@@ -580,6 +598,35 @@ func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxC
 			&i.SortDisplayName,
 			&i.Completed,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getRobloxWatchedGames = `-- name: GetRobloxWatchedGames :many
+SELECT id, universe_id
+FROM "roblox_watched_game"
+ORDER BY id ASC
+`
+
+func (q *Queries) GetRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGame, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGames)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxWatchedGame
+	for rows.Next() {
+		var i RobloxWatchedGame
+		if err := rows.Scan(&i.ID, &i.UniverseID); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

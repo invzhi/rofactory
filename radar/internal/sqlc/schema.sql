@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort_game" (
     PRIMARY KEY(run_id, sort_id, game_id)
 );
 
+CREATE TABLE IF NOT EXISTS "roblox_watched_run" (
+    id         BIGINT   NOT NULL PRIMARY KEY,
+    event_id   TEXT     NOT NULL,
+    event_ts   DATETIME NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS "roblox_watched_game" (
     id          BIGINT NOT NULL PRIMARY KEY,
     universe_id BIGINT NOT NULL
@@ -49,7 +55,7 @@ CREATE TABLE IF NOT EXISTS "roblox_watched_game" (
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_game_idx" ON "roblox_watched_game" (universe_id);
 
-CREATE TABLE IF NOT EXISTS "roblox_game" (
+CREATE TABLE IF NOT EXISTS "roblox_watched_game_snapshot" (
     id               BIGINT   NOT NULL PRIMARY KEY,
     run_id           BIGINT   NOT NULL,
 
@@ -65,4 +71,4 @@ CREATE TABLE IF NOT EXISTS "roblox_game" (
     updated_at       DATETIME NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS "roblox_game_idx" ON "roblox_game" (run_id, universe_id);
+CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_game_snapshot_idx" ON "roblox_watched_game_snapshot" (run_id, universe_id);

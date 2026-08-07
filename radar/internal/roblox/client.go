@@ -149,8 +149,8 @@ type GetGameVotesReq struct {
 }
 
 type GetGameVotesResp struct {
-	TotalUpVotes   int
-	TotalDownVotes int
+	TotalUpVotes   int64
+	TotalDownVotes int64
 }
 
 func (c *Client) GetGameVotes(ctx context.Context, req *GetGameVotesReq) (*GetGameVotesResp, error) {
@@ -180,11 +180,11 @@ func (c *Client) GetGameVotes(ctx context.Context, req *GetGameVotesReq) (*GetGa
 		return nil, errors.New("cannot find title of vote-down-text")
 	}
 
-	totalUpVotes, err := strconv.Atoi(titleUpVotes)
+	totalUpVotes, err := strconv.ParseInt(titleUpVotes, 10, 64)
 	if err != nil {
 		return nil, err
 	}
-	totalDownVotes, err := strconv.Atoi(titleDownVotes)
+	totalDownVotes, err := strconv.ParseInt(titleDownVotes, 10, 64)
 	if err != nil {
 		return nil, err
 	}

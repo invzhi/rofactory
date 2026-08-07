@@ -67,11 +67,3 @@ CREATE TABLE IF NOT EXISTS "roblox_game" (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_game_idx" ON "roblox_game" (run_id, universe_id);
-
--- +goose down
-DROP TABLE IF EXISTS "roblox_charts_run";
-DROP TABLE IF EXISTS "roblox_charts_sort";
-DROP TABLE IF EXISTS "roblox_charts_game";
-DROP TABLE IF EXISTS "roblox_charts_sort_game";
-DROP TABLE IF EXISTS "roblox_watched_game";
-DROP TABLE IF EXISTS "roblox_game";

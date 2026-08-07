@@ -36,13 +36,22 @@ VALUES (
     ?
 ) RETURNING *;
 
+-- name: CreateRobloxChartsSortGame :exec
+INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
+VALUES (?, ?, ?)
+ON CONFLICT DO NOTHING;
+
+-- name: CreateRobloxWatchedRun :one
+INSERT INTO "roblox_watched_run" (id, event_id, event_ts)
+VALUES (?, ?, ?) RETURNING *;
+
 -- name: CreateRobloxWatchedGame :exec
 INSERT INTO "roblox_watched_game" (id, universe_id)
 VALUES (?, ?)
 ON CONFLICT DO NOTHING;
 
--- name: CreateRobloxGame :one
-INSERT INTO "roblox_game" (
+-- name: CreateRobloxWatchedGameSnapshot :one
+INSERT INTO "roblox_watched_game_snapshot" (
     id,
     run_id,
     universe_id,
@@ -70,11 +79,6 @@ VALUES (
     ?,
     ?
 ) RETURNING *;
-
--- name: CreateRobloxChartsSortGame :exec
-INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
-VALUES (?, ?, ?)
-ON CONFLICT DO NOTHING;
 
 -- name: GetRobloxChartsGame :one
 SELECT *
@@ -127,3 +131,8 @@ SELECT roblox_charts_sort.*
 FROM "roblox_charts_sort_game"
 JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
 WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?;
+
+-- name: GetRobloxWatchedGames :many
+SELECT *
+FROM "roblox_watched_game"
+ORDER BY id ASC;

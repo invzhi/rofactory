@@ -50,5 +50,15 @@ func LoadFunctions(appctx *config.AppContext) error {
 		return err
 	}
 
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "collect-roblox-watched-games-snapshot"},
+		inngestgo.CronTriggerWithJitter("15,45 * * * *", 1*time.Minute),
+		executor.CollectRobloxWatchedGamesSnapshot,
+	)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

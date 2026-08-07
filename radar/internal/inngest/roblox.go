@@ -458,3 +458,86 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 
 	return nil, nil
 }
+
+type RobloxWatchedRunCompleted struct {
+	RunID sqlc.ID `json:"runId"`
+}
+
+func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input inngestgo.Input[any]) (any, error) {
+	run, err := step.Run(ctx, "create-run", func(ctx context.Context) (sqlc.RobloxWatchedRun, error) {
+		var eventID string
+		if input.Event.ID != nil {
+			eventID = *input.Event.ID
+		}
+		return e.Queries.CreateRobloxWatchedRun(ctx, sqlc.CreateRobloxWatchedRunParams{
+			ID:      sqlc.NewID(),
+			EventID: eventID,
+			EventTs: time.UnixMilli(input.Event.Timestamp),
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	games, err := step.Run(ctx, "get-watched-games", func(ctx context.Context) ([]sqlc.RobloxWatchedGame, error) {
+		return e.Queries.GetRobloxWatchedGames(ctx)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	universeIDs := lo.Map(games, func(game sqlc.RobloxWatchedGame, _ int) int64 {
+		return game.UniverseID
+	})
+	for _, universeIDs := range lo.Chunk(universeIDs, roblox.MaxNumberOfUniverseIDs) {
+		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
+			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
+				UniverseIDs: universeIDs,
+			})
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		for _, game := range resp.Games {
+			_, err = step.Run(ctx, "collect-watched-game", func(ctx context.Context) (sqlc.RobloxWatchedGameSnapshot, error) {
+				resp, err := e.Roblox.GetGameVotes(ctx, &roblox.GetGameVotesReq{
+					RootPlaceID: game.RootPlaceID,
+				})
+				if err != nil {
+					return sqlc.RobloxWatchedGameSnapshot{}, err
+				}
+
+				return e.Queries.CreateRobloxWatchedGameSnapshot(ctx, sqlc.CreateRobloxWatchedGameSnapshotParams{
+					ID:             sqlc.NewID(),
+					RunID:          run.ID,
+					UniverseID:     game.ID,
+					Name:           game.Name,
+					Playing:        game.Playing,
+					TotalUpVotes:   resp.TotalUpVotes,
+					TotalDownVotes: resp.TotalDownVotes,
+					Genre:          game.Genre,
+					GenreL1:        game.GenreL1,
+					GenreL2:        game.GenreL2,
+					CreatedAt:      game.Created,
+					UpdatedAt:      game.Updated,
+				})
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxWatchedRunCompleted]{
+		Name: "roblox/watched.run.completed",
+		Data: RobloxWatchedRunCompleted{
+			RunID: run.ID,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return nil, nil
+}

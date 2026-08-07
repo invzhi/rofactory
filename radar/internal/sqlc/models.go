@@ -45,7 +45,12 @@ type RobloxChartsSortGame struct {
 	GameID ID `json:"game_id"`
 }
 
-type RobloxGame struct {
+type RobloxWatchedGame struct {
+	ID         ID    `json:"id"`
+	UniverseID int64 `json:"universe_id"`
+}
+
+type RobloxWatchedGameSnapshot struct {
 	ID             ID        `json:"id"`
 	RunID          ID        `json:"run_id"`
 	UniverseID     int64     `json:"universe_id"`
@@ -60,7 +65,8 @@ type RobloxGame struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-type RobloxWatchedGame struct {
-	ID         ID    `json:"id"`
-	UniverseID int64 `json:"universe_id"`
+type RobloxWatchedRun struct {
+	ID      ID        `json:"id"`
+	EventID string    `json:"event_id"`
+	EventTs time.Time `json:"event_ts"`
 }

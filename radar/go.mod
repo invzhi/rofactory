@@ -3,6 +3,7 @@ module github.com/invzhi/rofactory/radar
 go 1.25.9
 
 require (
+	github.com/PuerkitoBio/goquery v1.12.0
 	github.com/ardanlabs/conf/v3 v3.12.0
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-resty/resty/v2 v2.17.2
@@ -39,6 +40,7 @@ require (
 	github.com/alexkohler/prealloc v1.0.0 // indirect
 	github.com/alingse/asasalint v0.0.11 // indirect
 	github.com/alingse/nilnesserr v0.1.2 // indirect
+	github.com/andybalholm/cascadia v1.3.3 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/ashanbrown/forbidigo v1.6.0 // indirect
 	github.com/ashanbrown/makezero v1.2.0 // indirect

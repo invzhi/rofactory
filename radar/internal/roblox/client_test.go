@@ -41,6 +41,19 @@ func TestClientGetGames(t *testing.T) {
 	t.Logf("%+v", resp)
 }
 
+func TestClientGetGameVotes(t *testing.T) {
+	config := roblox.Config{Debug: true, ProxyURL: proxyURL}
+	client := roblox.NewClient(config)
+
+	ctx := context.Background()
+	req := roblox.GetGameVotesReq{
+		RootPlaceID: 110808833601416,
+	}
+	resp, err := client.GetGameVotes(ctx, &req)
+	require.NoError(t, err)
+	t.Logf("%+v", resp)
+}
+
 func TestClientGetGameRecommendations(t *testing.T) {
 	config := roblox.Config{Debug: true, ProxyURL: proxyURL}
 	client := roblox.NewClient(config)

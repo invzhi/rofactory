@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS "roblox_watched_run" (
     event_ts   DATETIME NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_run_idx" ON "roblox_watched_run" (event_id);
+
 CREATE TABLE IF NOT EXISTS "roblox_watched_game" (
     id          BIGINT NOT NULL PRIMARY KEY,
     universe_id BIGINT NOT NULL

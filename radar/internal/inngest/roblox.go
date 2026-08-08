@@ -2,6 +2,7 @@ package inngest
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -460,7 +461,7 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 }
 
 type RobloxWatchedRunCompleted struct {
-	RunID sqlc.ID `json:"runId"`
+	Run sqlc.RobloxWatchedRun `json:"run"`
 }
 
 func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input inngestgo.Input[any]) (any, error) {
@@ -537,7 +538,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 	_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxWatchedRunCompleted]{
 		Name: "roblox/watched.run.completed",
 		Data: RobloxWatchedRunCompleted{
-			RunID: run.ID,
+			Run: run,
 		},
 	})
 	if err != nil {
@@ -545,4 +546,92 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 	}
 
 	return nil, nil
+}
+
+type RobloxMomentumGame struct {
+	Score    float64
+	Snapshot sqlc.RobloxWatchedGameSnapshot
+}
+
+func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxWatchedRunCompleted]) (any, error) {
+	eventID, err := time.Parse(time.RFC3339, input.Event.Data.Run.EventID)
+	if err != nil {
+		return nil, inngestgo.NoRetryError(err)
+	}
+
+	snapshotsOfLastDay, err := step.Run(ctx, "find-snapshots-of-last-day", func(ctx context.Context) ([]sqlc.RobloxWatchedGameSnapshot, error) {
+		eventIDOfLastDay := eventID.Add(-24 * time.Hour)
+		runOfLastDay, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastDay.Format(time.RFC3339))
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, inngestgo.NoRetryError(err)
+			}
+			return nil, err
+		}
+		return e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastDay.ID)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	snapshotsOfLastWeek, err := step.Run(ctx, "find-snapshots-of-last-week", func(ctx context.Context) ([]sqlc.RobloxWatchedGameSnapshot, error) {
+		eventIDOfLastWeek := eventID.Add(-7 * 24 * time.Hour)
+		runOfLastWeek, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastWeek.Format(time.RFC3339))
+		if err != nil {
+			// Ignore error if snapshots of last week cannot be found.
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, nil
+			}
+			return nil, err
+		}
+		return e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastWeek.ID)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return step.Run(ctx, "calculate-momentum-of-games", func(ctx context.Context) ([]RobloxMomentumGame, error) {
+		games := make([]RobloxMomentumGame, 0)
+
+		snapshots, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, input.Event.Data.Run.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, snapshot := range snapshots {
+			snapshotOfLastDay, ok := lo.Find(snapshotsOfLastDay, func(snapshotOfLastDay sqlc.RobloxWatchedGameSnapshot) bool {
+				return snapshotOfLastDay.UniverseID == snapshot.UniverseID
+			})
+			if !ok {
+				continue
+			}
+
+			DoD := float64(snapshot.Playing)/float64(snapshotOfLastDay.Playing) - 1
+			ratingOfDay := float64(snapshot.TotalUpVotes-snapshotOfLastDay.TotalUpVotes) /
+				float64(snapshot.TotalUpVotes+snapshot.TotalDownVotes-snapshotOfLastDay.TotalUpVotes-snapshotOfLastDay.TotalDownVotes)
+
+			// Use day over day if week over week data is unavailable.
+			WoW := DoD
+			ratingOfWeek := ratingOfDay
+
+			snapshotOfLastWeek, ok := lo.Find(snapshotsOfLastWeek, func(snapshotOfLastWeek sqlc.RobloxWatchedGameSnapshot) bool {
+				return snapshotOfLastWeek.UniverseID == snapshot.UniverseID
+			})
+			if ok {
+				WoW = float64(snapshot.Playing)/float64(snapshotOfLastWeek.Playing) - 1
+				ratingOfWeek = float64(snapshot.TotalUpVotes-snapshotOfLastWeek.TotalUpVotes) /
+					float64(snapshot.TotalUpVotes+snapshot.TotalDownVotes-snapshotOfLastWeek.TotalUpVotes-snapshotOfLastWeek.TotalDownVotes)
+			}
+
+			games = append(games, RobloxMomentumGame{
+				Score:    0.3*DoD*ratingOfDay + 0.7*WoW*ratingOfWeek,
+				Snapshot: snapshot,
+			})
+		}
+
+		slices.SortFunc(games, func(a, b RobloxMomentumGame) int {
+			return cmp.Compare(b.Score, a.Score)
+		})
+
+		return games, nil
+	})
 }

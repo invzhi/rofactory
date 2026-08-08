@@ -136,3 +136,13 @@ WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?
 SELECT *
 FROM "roblox_watched_game"
 ORDER BY id ASC;
+
+-- name: GetRobloxWatchedRun :one
+SELECT *
+FROM "roblox_watched_run"
+WHERE event_id = ?;
+
+-- name: GetRobloxWatchedGameSnapshotsInRun :many
+SELECT *
+FROM "roblox_watched_game_snapshot"
+WHERE run_id = ?;

@@ -611,6 +611,48 @@ func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxC
 	return items, nil
 }
 
+const getRobloxWatchedGameSnapshotsInRun = `-- name: GetRobloxWatchedGameSnapshotsInRun :many
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
+FROM "roblox_watched_game_snapshot"
+WHERE run_id = ?
+`
+
+func (q *Queries) GetRobloxWatchedGameSnapshotsInRun(ctx context.Context, runID ID) ([]RobloxWatchedGameSnapshot, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGameSnapshotsInRun, runID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxWatchedGameSnapshot
+	for rows.Next() {
+		var i RobloxWatchedGameSnapshot
+		if err := rows.Scan(
+			&i.ID,
+			&i.RunID,
+			&i.UniverseID,
+			&i.Name,
+			&i.Playing,
+			&i.TotalUpVotes,
+			&i.TotalDownVotes,
+			&i.Genre,
+			&i.GenreL1,
+			&i.GenreL2,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getRobloxWatchedGames = `-- name: GetRobloxWatchedGames :many
 SELECT id, universe_id
 FROM "roblox_watched_game"
@@ -638,4 +680,17 @@ func (q *Queries) GetRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGam
 		return nil, err
 	}
 	return items, nil
+}
+
+const getRobloxWatchedRun = `-- name: GetRobloxWatchedRun :one
+SELECT id, event_id, event_ts
+FROM "roblox_watched_run"
+WHERE event_id = ?
+`
+
+func (q *Queries) GetRobloxWatchedRun(ctx context.Context, eventID string) (RobloxWatchedRun, error) {
+	row := q.db.QueryRowContext(ctx, getRobloxWatchedRun, eventID)
+	var i RobloxWatchedRun
+	err := row.Scan(&i.ID, &i.EventID, &i.EventTs)
+	return i, err
 }

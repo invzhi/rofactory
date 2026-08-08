@@ -605,9 +605,14 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				continue
 			}
 
+			// Skip games that no momentum for a day.
+			votesOfDay := snapshot.TotalUpVotes - snapshotOfLastDay.TotalUpVotes + snapshot.TotalDownVotes - snapshotOfLastDay.TotalDownVotes
+			if snapshotOfLastDay.Playing == 0 || votesOfDay == 0 {
+				continue
+			}
+
 			DoD := float64(snapshot.Playing)/float64(snapshotOfLastDay.Playing) - 1
-			ratingOfDay := float64(snapshot.TotalUpVotes-snapshotOfLastDay.TotalUpVotes) /
-				float64(snapshot.TotalUpVotes+snapshot.TotalDownVotes-snapshotOfLastDay.TotalUpVotes-snapshotOfLastDay.TotalDownVotes)
+			ratingOfDay := float64(snapshot.TotalUpVotes-snapshotOfLastDay.TotalUpVotes) / float64(votesOfDay)
 
 			// Use day over day if week over week data is unavailable.
 			WoW := DoD
@@ -617,9 +622,14 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				return snapshotOfLastWeek.UniverseID == snapshot.UniverseID
 			})
 			if ok {
+				// Skip games that no momentum for a week.
+				votesOfWeek := snapshot.TotalUpVotes - snapshotOfLastWeek.TotalUpVotes + snapshot.TotalDownVotes - snapshotOfLastWeek.TotalDownVotes
+				if snapshotOfLastWeek.Playing == 0 || votesOfWeek == 0 {
+					continue
+				}
+
 				WoW = float64(snapshot.Playing)/float64(snapshotOfLastWeek.Playing) - 1
-				ratingOfWeek = float64(snapshot.TotalUpVotes-snapshotOfLastWeek.TotalUpVotes) /
-					float64(snapshot.TotalUpVotes+snapshot.TotalDownVotes-snapshotOfLastWeek.TotalUpVotes-snapshotOfLastWeek.TotalDownVotes)
+				ratingOfWeek = float64(snapshot.TotalUpVotes-snapshotOfLastWeek.TotalUpVotes) / float64(votesOfWeek)
 			}
 
 			games = append(games, RobloxMomentumGame{

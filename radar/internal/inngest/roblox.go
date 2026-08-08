@@ -500,6 +500,11 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 		}
 
 		for _, game := range resp.Games {
+			// Skip unavailable games.
+			if game.ID == 0 {
+				continue
+			}
+
 			_, err = step.Run(ctx, "collect-watched-game", func(ctx context.Context) (sqlc.RobloxWatchedGameSnapshot, error) {
 				resp, err := e.Roblox.GetGameVotes(ctx, &roblox.GetGameVotesReq{
 					RootPlaceID: game.RootPlaceID,

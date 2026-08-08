@@ -232,10 +232,10 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 	return nil, nil
 }
 
-func isCandidateGame(createdAt time.Time, genre, genreL1 string) bool {
+func isCandidateGame(createdAt time.Time, genre, genreL1, genreL2 string) bool {
 	return createdAt.After(time.Now().AddDate(0, -6, 0)) &&
-		(lo.Contains([]string{"Fighting", "RPG"}, genre) ||
-			lo.Contains([]string{"Simulation", "Strategy", "RPG"}, genreL1))
+		(lo.Contains([]string{"Fighting", "RPG"}, genre) || lo.Contains([]string{"Simulation", "Strategy", "RPG"}, genreL1)) &&
+		!lo.Contains([]string{"Incremental Simulator"}, genreL2)
 }
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
@@ -284,7 +284,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 	if len(e.Conf.MattermostWebhookURL) > 0 {
 		for _, game := range games {
-			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
+			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
 				continue
 			}
 
@@ -389,7 +389,7 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 
 	_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
 		for _, game := range games {
-			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
+			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
 				continue
 			}
 
@@ -409,7 +409,7 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 
 	universeIDs := mapset.NewSet[int64]()
 	for _, game := range games {
-		if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1) {
+		if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
 			continue
 		}
 
@@ -441,7 +441,7 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 
 		_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
 			for _, game := range resp.Games {
-				if !isCandidateGame(game.Created, game.Genre, game.GenreL1) {
+				if !isCandidateGame(game.Created, game.Genre, game.GenreL1, game.GenreL2) {
 					continue
 				}
 

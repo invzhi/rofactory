@@ -594,7 +594,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		return nil, err
 	}
 
-	return step.Run(ctx, "calculate-momentum-of-games", func(ctx context.Context) ([]RobloxMomentumGame, error) {
+	return step.Run(ctx, "calculate-games-momentum", func(ctx context.Context) ([]RobloxMomentumGame, error) {
 		games := make([]RobloxMomentumGame, 0)
 
 		snapshots, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, input.Event.Data.Run.ID)
@@ -602,6 +602,11 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 			return nil, err
 		}
 		for _, snapshot := range snapshots {
+			// Skip games that is still in growing stage.
+			if snapshot.Playing < 1000 {
+				continue
+			}
+
 			snapshotOfLastDay, ok := lo.Find(snapshotsOfLastDay, func(snapshotOfLastDay sqlc.RobloxWatchedGameSnapshot) bool {
 				return snapshotOfLastDay.UniverseID == snapshot.UniverseID
 			})
@@ -609,7 +614,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				continue
 			}
 
-			// Skip games that no momentum for a day.
+			// Skip games that have no momentum for a day.
 			votesOfDay := snapshot.TotalUpVotes - snapshotOfLastDay.TotalUpVotes + snapshot.TotalDownVotes - snapshotOfLastDay.TotalDownVotes
 			if snapshotOfLastDay.Playing == 0 || votesOfDay == 0 {
 				continue
@@ -626,7 +631,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				return snapshotOfLastWeek.UniverseID == snapshot.UniverseID
 			})
 			if ok {
-				// Skip games that no momentum for a week.
+				// Skip games that have no momentum for a week.
 				votesOfWeek := snapshot.TotalUpVotes - snapshotOfLastWeek.TotalUpVotes + snapshot.TotalDownVotes - snapshotOfLastWeek.TotalDownVotes
 				if snapshotOfLastWeek.Playing == 0 || votesOfWeek == 0 {
 					continue

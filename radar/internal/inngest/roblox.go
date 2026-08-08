@@ -594,7 +594,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		return nil, err
 	}
 
-	return step.Run(ctx, "calculate-games-momentum", func(ctx context.Context) ([]RobloxMomentumGame, error) {
+	games, err := step.Run(ctx, "get-momentum-games", func(ctx context.Context) ([]RobloxMomentumGame, error) {
 		games := make([]RobloxMomentumGame, 0)
 
 		snapshots, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, input.Event.Data.Run.ID)
@@ -641,20 +641,51 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				ratingOfWeek = float64(snapshot.TotalUpVotes-snapshotOfLastWeek.TotalUpVotes) / float64(votesOfWeek)
 			}
 
-			games = append(games, RobloxMomentumGame{
-				Score:        0.3*dayOverDay*ratingOfDay + 0.7*weekOverWeek*ratingOfWeek,
-				DayOverDay:   dayOverDay,
-				RatingOfDay:  ratingOfDay,
-				WeekOverWeek: weekOverWeek,
-				RatingOfWeek: ratingOfWeek,
-				Snapshot:     snapshot,
-			})
+			score := 0.3*dayOverDay*ratingOfDay + 0.7*weekOverWeek*ratingOfWeek
+			if score > 1 {
+				games = append(games, RobloxMomentumGame{
+					Score:        score,
+					DayOverDay:   dayOverDay,
+					RatingOfDay:  ratingOfDay,
+					WeekOverWeek: weekOverWeek,
+					RatingOfWeek: ratingOfWeek,
+					Snapshot:     snapshot,
+				})
+			}
 		}
 
+		// Order by score desc.
 		slices.SortFunc(games, func(a, b RobloxMomentumGame) int {
 			return cmp.Compare(b.Score, a.Score)
 		})
 
 		return games, nil
+	})
+	if err != nil || len(games) == 0 {
+		return nil, err
+	}
+
+	return step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
+		var text strings.Builder
+		text.WriteString("Momentum Games:")
+		for _, game := range games {
+			fmt.Fprintf(&text, "Score: %.2f, DoD: %.2f%%, Rating of day: %.2f%%, WoW: %.2f%%, Rating of week: %.2f%%, Name: %s\n",
+				game.Score, game.DayOverDay*100, game.RatingOfDay*100, game.WeekOverWeek*100, game.RatingOfWeek*100, game.Snapshot.Name)
+		}
+
+		body, err := json.Marshal(mattermost.Webhook{
+			Text: text.String(),
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		resp, err := http.Post(e.Conf.MattermostWebhookURL, "application/json", bytes.NewReader(body))
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+
+		return io.ReadAll(resp.Body)
 	})
 }

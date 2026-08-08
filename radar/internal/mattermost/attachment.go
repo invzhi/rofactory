@@ -21,5 +21,6 @@ type Attachment struct {
 }
 
 type Webhook struct {
+	Text        string       `json:"text"`
 	Attachments []Attachment `json:"attachments"`
 }

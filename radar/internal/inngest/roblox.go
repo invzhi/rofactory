@@ -549,8 +549,12 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 }
 
 type RobloxMomentumGame struct {
-	Score    float64
-	Snapshot sqlc.RobloxWatchedGameSnapshot
+	Score        float64                        `json:"score"`
+	DayOverDay   float64                        `json:"dayOverDay"`
+	RatingOfDay  float64                        `json:"ratingOfDay"`
+	WeekOverWeek float64                        `json:"weekOverWeek"`
+	RatingOfWeek float64                        `json:"ratingOfWeek"`
+	Snapshot     sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
 }
 
 func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxWatchedRunCompleted]) (any, error) {
@@ -611,11 +615,11 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				continue
 			}
 
-			DoD := float64(snapshot.Playing)/float64(snapshotOfLastDay.Playing) - 1
+			dayOverDay := float64(snapshot.Playing)/float64(snapshotOfLastDay.Playing) - 1
 			ratingOfDay := float64(snapshot.TotalUpVotes-snapshotOfLastDay.TotalUpVotes) / float64(votesOfDay)
 
 			// Use day over day if week over week data is unavailable.
-			WoW := DoD
+			weekOverWeek := dayOverDay
 			ratingOfWeek := ratingOfDay
 
 			snapshotOfLastWeek, ok := lo.Find(snapshotsOfLastWeek, func(snapshotOfLastWeek sqlc.RobloxWatchedGameSnapshot) bool {
@@ -628,13 +632,17 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 					continue
 				}
 
-				WoW = float64(snapshot.Playing)/float64(snapshotOfLastWeek.Playing) - 1
+				weekOverWeek = float64(snapshot.Playing)/float64(snapshotOfLastWeek.Playing) - 1
 				ratingOfWeek = float64(snapshot.TotalUpVotes-snapshotOfLastWeek.TotalUpVotes) / float64(votesOfWeek)
 			}
 
 			games = append(games, RobloxMomentumGame{
-				Score:    0.3*DoD*ratingOfDay + 0.7*WoW*ratingOfWeek,
-				Snapshot: snapshot,
+				Score:        0.3*dayOverDay*ratingOfDay + 0.7*weekOverWeek*ratingOfWeek,
+				DayOverDay:   dayOverDay,
+				RatingOfDay:  ratingOfDay,
+				WeekOverWeek: weekOverWeek,
+				RatingOfWeek: ratingOfWeek,
+				Snapshot:     snapshot,
 			})
 		}
 

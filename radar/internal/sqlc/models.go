@@ -48,6 +48,7 @@ type RobloxChartsSortGame struct {
 type RobloxWatchedGame struct {
 	ID         ID    `json:"id"`
 	UniverseID int64 `json:"universe_id"`
+	Disabled   bool  `json:"disabled"`
 }
 
 type RobloxWatchedGameSnapshot struct {

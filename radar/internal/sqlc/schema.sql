@@ -51,8 +51,9 @@ CREATE TABLE IF NOT EXISTS "roblox_watched_run" (
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_run_idx" ON "roblox_watched_run" (event_id);
 
 CREATE TABLE IF NOT EXISTS "roblox_watched_game" (
-    id          BIGINT NOT NULL PRIMARY KEY,
-    universe_id BIGINT NOT NULL
+    id          BIGINT  NOT NULL PRIMARY KEY,
+    universe_id BIGINT  NOT NULL,
+    disabled    BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_game_idx" ON "roblox_watched_game" (universe_id);

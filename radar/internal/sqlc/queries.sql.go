@@ -654,8 +654,9 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInRun(ctx context.Context, runID 
 }
 
 const getRobloxWatchedGames = `-- name: GetRobloxWatchedGames :many
-SELECT id, universe_id
+SELECT id, universe_id, disabled
 FROM "roblox_watched_game"
+WHERE disabled = false
 ORDER BY id ASC
 `
 
@@ -668,7 +669,7 @@ func (q *Queries) GetRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGam
 	var items []RobloxWatchedGame
 	for rows.Next() {
 		var i RobloxWatchedGame
-		if err := rows.Scan(&i.ID, &i.UniverseID); err != nil {
+		if err := rows.Scan(&i.ID, &i.UniverseID, &i.Disabled); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

@@ -135,6 +135,7 @@ WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?
 -- name: GetRobloxWatchedGames :many
 SELECT *
 FROM "roblox_watched_game"
+WHERE disabled = false
 ORDER BY id ASC;
 
 -- name: GetRobloxWatchedRun :one

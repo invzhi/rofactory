@@ -10,6 +10,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"github.com/invzhi/rofactory/radar/internal/roblox"
+	"github.com/invzhi/rofactory/radar/internal/spaceship"
 	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
 
@@ -18,16 +19,19 @@ type Config struct {
 	InngestAddress       string `conf:"default::3000,env:INNGEST_ADDRESS"`
 	DatabaseURL          string `conf:"default:db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate,env:DATABASE_URL"`
 	RobloxProxyURL       string `conf:"env:ROBLOX_PROXY"`
-	MattermostWebhookURL string `conf:"env:MATTERMOST_WEBHOOK_URL"`
+	SpaceshipApiKey      string `conf:"required,env:SPACESHIP_API_KEY"`
+	SpaceshipApiSecret   string `conf:"required,env:SPACESHIP_API_SECRET"`
+	MattermostWebhookURL string `conf:"required,env:MATTERMOST_WEBHOOK_URL"`
 }
 
 type AppContext struct {
-	Conf    Config
-	Logger  zerolog.Logger
-	db      *sql.DB
-	Queries *sqlc.Queries
-	Inngest inngestgo.Client
-	Roblox  *roblox.Client
+	Conf      Config
+	Logger    zerolog.Logger
+	db        *sql.DB
+	Queries   *sqlc.Queries
+	Inngest   inngestgo.Client
+	Roblox    *roblox.Client
+	Spaceship *spaceship.Client
 }
 
 func NewAppContext(conf Config) (*AppContext, error) {
@@ -66,13 +70,20 @@ func NewAppContext(conf Config) (*AppContext, error) {
 		ProxyURL: conf.RobloxProxyURL,
 	})
 
+	spaceship := spaceship.NewClient(spaceship.Config{
+		Debug:     conf.Debug,
+		ApiKey:    conf.SpaceshipApiKey,
+		ApiSecret: conf.SpaceshipApiSecret,
+	})
+
 	return &AppContext{
-		Conf:    conf,
-		Logger:  logger,
-		db:      db,
-		Queries: queries,
-		Inngest: inngest,
-		Roblox:  roblox,
+		Conf:      conf,
+		Logger:    logger,
+		db:        db,
+		Queries:   queries,
+		Inngest:   inngest,
+		Roblox:    roblox,
+		Spaceship: spaceship,
 	}, nil
 }
 

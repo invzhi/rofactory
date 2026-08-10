@@ -1,14 +1,12 @@
 package roblox
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"net/url"
 	"strconv"
 	"time"
 
-	"github.com/PuerkitoBio/goquery"
 	"github.com/go-resty/resty/v2"
 )
 
@@ -19,17 +17,11 @@ type Config struct {
 }
 
 type Client struct {
-	www   *resty.Client
 	apis  *resty.Client
 	games *resty.Client
 }
 
 func NewClient(config Config) *Client {
-	www := resty.New().
-		SetDebug(config.Debug).
-		SetTimeout(config.Timeout).
-		SetBaseURL("https://www.roblox.com")
-
 	apis := resty.New().
 		SetDebug(config.Debug).
 		SetTimeout(config.Timeout).
@@ -41,13 +33,11 @@ func NewClient(config Config) *Client {
 		SetBaseURL("https://games.roblox.com")
 
 	if len(config.ProxyURL) > 0 {
-		www.SetProxy(config.ProxyURL)
 		apis.SetProxy(config.ProxyURL)
 		games.SetProxy(config.ProxyURL)
 	}
 
 	return &Client{
-		www:   www,
 		apis:  apis,
 		games: games,
 	}
@@ -144,20 +134,30 @@ func (c *Client) GetGame(ctx context.Context, req *GetGameReq) (*Game, error) {
 	return &resp.Games[0], nil
 }
 
-type GetGameVotesReq struct {
-	RootPlaceID int64
+type GetGamesVotesReq struct {
+	UniverseIDs []int64
 }
 
-type GetGameVotesResp struct {
-	TotalUpVotes   int64
-	TotalDownVotes int64
+type GetGamesVotesResp struct {
+	GamesVotes []GameVotes `json:"data"`
 }
 
-func (c *Client) GetGameVotes(ctx context.Context, req *GetGameVotesReq) (*GetGameVotesResp, error) {
-	resp, err := c.www.R().
+func (c *Client) GetGamesVotes(ctx context.Context, req *GetGamesVotesReq) (*GetGamesVotesResp, error) {
+	var result GetGamesVotesResp
+
+	values := url.Values{
+		"languageCode": []string{"en_us"},
+		"urlLocale":    []string{"en_us"},
+	}
+	for _, universeID := range req.UniverseIDs {
+		values.Add("universeIds", strconv.FormatInt(universeID, 10))
+	}
+
+	resp, err := c.games.R().
 		SetContext(ctx).
-		SetPathParam("rootPlaceID", strconv.FormatInt(req.RootPlaceID, 10)).
-		Get("/games/votingservice/{rootPlaceID}")
+		SetResult(&result).
+		SetQueryParamsFromValues(values).
+		Get("/v1/games/votes")
 	if err != nil {
 		return nil, err
 	}
@@ -166,33 +166,7 @@ func (c *Client) GetGameVotes(ctx context.Context, req *GetGameVotesReq) (*GetGa
 		return nil, errors.New(string(resp.Body()))
 	}
 
-	document, err := goquery.NewDocumentFromReader(bytes.NewReader(resp.Body()))
-	if err != nil {
-		return nil, err
-	}
-
-	titleUpVotes, ok := document.Find("#vote-up-text").Attr("title")
-	if !ok {
-		return nil, errors.New("cannot find title of vote-up-text")
-	}
-	titleDownVotes, ok := document.Find("#vote-down-text").Attr("title")
-	if !ok {
-		return nil, errors.New("cannot find title of vote-down-text")
-	}
-
-	totalUpVotes, err := strconv.ParseInt(titleUpVotes, 10, 64)
-	if err != nil {
-		return nil, err
-	}
-	totalDownVotes, err := strconv.ParseInt(titleDownVotes, 10, 64)
-	if err != nil {
-		return nil, err
-	}
-
-	return &GetGameVotesResp{
-		TotalUpVotes:   totalUpVotes,
-		TotalDownVotes: totalDownVotes,
-	}, nil
+	return &result, nil
 }
 
 type GetGameRecommendationsReq struct {

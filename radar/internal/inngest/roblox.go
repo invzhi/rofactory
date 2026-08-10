@@ -491,7 +491,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 		return game.UniverseID
 	})
 	for _, universeIDs := range lo.Chunk(universeIDs, roblox.MaxNumberOfUniverseIDs) {
-		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
+		gamesResp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
 			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
 				UniverseIDs: universeIDs,
 			})
@@ -500,38 +500,51 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 			return nil, err
 		}
 
-		for _, game := range resp.Games {
-			// Skip unavailable games.
-			if game.ID == 0 {
-				continue
-			}
+		votesResp, err := step.Run(ctx, "get-games-votes", func(ctx context.Context) (*roblox.GetGamesVotesResp, error) {
+			return e.Roblox.GetGamesVotes(ctx, &roblox.GetGamesVotesReq{
+				UniverseIDs: universeIDs,
+			})
+		})
+		if err != nil {
+			return nil, err
+		}
 
-			_, err = step.Run(ctx, "collect-watched-game", func(ctx context.Context) (sqlc.RobloxWatchedGameSnapshot, error) {
-				resp, err := e.Roblox.GetGameVotes(ctx, &roblox.GetGameVotesReq{
-					RootPlaceID: game.RootPlaceID,
-				})
-				if err != nil {
-					return sqlc.RobloxWatchedGameSnapshot{}, err
+		_, err = step.Run(ctx, "collect-watched-games", func(ctx context.Context) (any, error) {
+			for _, game := range gamesResp.Games {
+				// Skip unavailable games.
+				if game.ID == 0 {
+					continue
 				}
 
-				return e.Queries.CreateRobloxWatchedGameSnapshot(ctx, sqlc.CreateRobloxWatchedGameSnapshotParams{
+				votes, ok := lo.Find(votesResp.GamesVotes, func(votes roblox.GameVotes) bool {
+					return votes.ID == game.ID
+				})
+				if !ok {
+					return nil, inngestgo.NoRetryError(errors.New("cannot find roblox game votes in response"))
+				}
+
+				_, err = e.Queries.CreateRobloxWatchedGameSnapshot(ctx, sqlc.CreateRobloxWatchedGameSnapshotParams{
 					ID:             sqlc.NewID(),
 					RunID:          run.ID,
 					UniverseID:     game.ID,
 					Name:           game.Name,
 					Playing:        game.Playing,
-					TotalUpVotes:   resp.TotalUpVotes,
-					TotalDownVotes: resp.TotalDownVotes,
+					TotalUpVotes:   votes.UpVotes,
+					TotalDownVotes: votes.DownVotes,
 					Genre:          game.Genre,
 					GenreL1:        game.GenreL1,
 					GenreL2:        game.GenreL2,
 					CreatedAt:      game.Created,
 					UpdatedAt:      game.Updated,
 				})
-			})
-			if err != nil {
-				return nil, err
+				if err != nil {
+					return nil, err
+				}
 			}
+			return nil, nil
+		})
+		if err != nil {
+			return nil, err
 		}
 	}
 

@@ -305,6 +305,17 @@ func (q *Queries) CreateRobloxWatchedRun(ctx context.Context, arg CreateRobloxWa
 	return i, err
 }
 
+const disableRobloxWatchedGame = `-- name: DisableRobloxWatchedGame :exec
+UPDATE "roblox_watched_game"
+SET disabled = true
+WHERE universe_id = ?
+`
+
+func (q *Queries) DisableRobloxWatchedGame(ctx context.Context, universeID int64) error {
+	_, err := q.db.ExecContext(ctx, disableRobloxWatchedGame, universeID)
+	return err
+}
+
 const getRecentRobloxChartsRuns = `-- name: GetRecentRobloxChartsRuns :many
 SELECT id, event_id, event_ts, session_id, completed
 FROM "roblox_charts_run"

@@ -505,10 +505,12 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 			return nil, err
 		}
 
-		_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
+		haveUnavailableGame, err := step.Run(ctx, "collect-games", func(ctx context.Context) (bool, error) {
+			var haveUnavailableGame bool
 			for _, game := range gamesResp.Games {
 				// Skip unavailable games.
 				if game.ID == 0 {
+					haveUnavailableGame = true
 					continue
 				}
 
@@ -516,7 +518,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 					return votes.ID == game.ID
 				})
 				if !ok {
-					return nil, inngestgo.NoRetryError(errors.New("cannot find roblox game votes in response"))
+					return false, inngestgo.NoRetryError(errors.New("cannot find roblox game votes in response"))
 				}
 
 				_, err = e.Queries.CreateRobloxWatchedGameSnapshot(ctx, sqlc.CreateRobloxWatchedGameSnapshotParams{
@@ -534,13 +536,33 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 					UpdatedAt:      game.Updated,
 				})
 				if err != nil {
-					return nil, err
+					return false, err
 				}
 			}
-			return nil, nil
+			return haveUnavailableGame, nil
 		})
 		if err != nil {
 			return nil, err
+		}
+
+		if haveUnavailableGame {
+			_, err = step.Run(ctx, "disable-unavailable-games", func(ctx context.Context) (any, error) {
+				availableUniverseIDs := mapset.NewSet[int64]()
+				for _, game := range gamesResp.Games {
+					if game.ID != 0 {
+						availableUniverseIDs.Add(game.ID)
+					}
+				}
+				unavailableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
+				err := e.Queries.DisableRobloxWatchedGame(ctx, unavailableUniverseIDs.ToSlice())
+				if err != nil {
+					return nil, err
+				}
+				return nil, err
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 

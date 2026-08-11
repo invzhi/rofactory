@@ -308,11 +308,21 @@ func (q *Queries) CreateRobloxWatchedRun(ctx context.Context, arg CreateRobloxWa
 const disableRobloxWatchedGame = `-- name: DisableRobloxWatchedGame :exec
 UPDATE "roblox_watched_game"
 SET disabled = true
-WHERE universe_id = ?
+WHERE universe_id IN (/*SLICE:universe_ids*/?)
 `
 
-func (q *Queries) DisableRobloxWatchedGame(ctx context.Context, universeID int64) error {
-	_, err := q.db.ExecContext(ctx, disableRobloxWatchedGame, universeID)
+func (q *Queries) DisableRobloxWatchedGame(ctx context.Context, universeIds []int64) error {
+	query := disableRobloxWatchedGame
+	var queryParams []interface{}
+	if len(universeIds) > 0 {
+		for _, v := range universeIds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:universe_ids*/?", strings.Repeat(",?", len(universeIds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:universe_ids*/?", "NULL", 1)
+	}
+	_, err := q.db.ExecContext(ctx, query, queryParams...)
 	return err
 }
 

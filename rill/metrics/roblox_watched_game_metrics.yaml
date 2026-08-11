@@ -25,16 +25,20 @@ measures:
     display_name: Playing
     expression: AVG(playing)
     format_preset: humanize
-  - name: total_up_votes
-    display_name: Total up votes
-    expression: AVG(total_up_votes)
+  - name: up_votes
+    display_name: Up votes
+    expression: SUM(up_votes)
     format_preset: humanize
-  - name: total_down_votes
-    display_name: Total down votes
-    expression: AVG(total_down_votes)
+  - name: down_votes
+    display_name: Down votes
+    expression: SUM(down_votes)
     format_preset: humanize
   - name: rating
     display_name: Rating
+    expression: SUM(up_votes) / (SUM(up_votes) + SUM(down_votes)) * 100
+    format_preset: humanize
+  - name: total_rating
+    display_name: Total rating
     expression: AVG(total_up_votes) / (AVG(total_up_votes) + AVG(total_down_votes)) * 100
     format_preset: humanize
 

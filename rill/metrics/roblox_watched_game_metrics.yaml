@@ -1,0 +1,42 @@
+version: 1
+type: metrics_view
+
+display_name: Roblox Watched Games
+connector: duckdb
+model: roblox_watched_game_latest
+timeseries: event_ts
+
+dimensions:
+  - name: name
+    display_name: Name
+    expression: (SELECT map(list(universe_id), list(name)) FROM roblox_watched_game_name)[universe_id]
+  - name: genre
+    display_name: Genre
+    column: genre
+  - name: genre_l1
+    display_name: Genre L1
+    column: genre_l1
+  - name: genre_l2
+    display_name: Genre L2
+    column: genre_l2
+
+measures:
+  - name: playing
+    display_name: Playing
+    expression: AVG(playing)
+    format_preset: humanize
+  - name: total_up_votes
+    display_name: Total up votes
+    expression: AVG(total_up_votes)
+    format_preset: humanize
+  - name: total_down_votes
+    display_name: Total down votes
+    expression: AVG(total_down_votes)
+    format_preset: humanize
+  - name: rating
+    display_name: Rating
+    expression: AVG(total_up_votes) / (AVG(total_up_votes) + AVG(total_down_votes)) * 100
+    format_preset: humanize
+
+cache:
+  enabled: false

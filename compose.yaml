@@ -9,7 +9,7 @@ services:
       ROBLOX_PROXY: http://127.0.0.1:7890
       MATTERMOST_WEBHOOK_URL:
     volumes:
-      - ./radar:/.radar
+      - ./rill/radar:/.radar
   inngest:
     image: inngest/inngest:v1.38.1
     command: inngest dev --no-discovery --persist
@@ -19,3 +19,11 @@ services:
       INNGEST_SDK_URL: http://radar:3000/api/inngest
     volumes:
       - ./.inngest:/.inngest
+  rill:
+    image: rilldata/rill:v0.88.6
+    user: 1000:1000
+    command: start /rill
+    ports:
+      - 9009:9009
+    volumes:
+      - ./rill:/rill

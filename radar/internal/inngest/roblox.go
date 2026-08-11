@@ -375,57 +375,36 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 	return nil, nil
 }
 
-func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
-	games, err := step.Run(ctx, "get-collected-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
-		return e.Queries.GetRobloxChartsGamesInRun(ctx, input.Event.Data.RunID)
-	})
-	if err != nil {
-		return nil, err
-	}
+func (e *Executor) addRobloxWatchedGamesFromRecommendations(ctx context.Context, universeIDs []int64) (any, error) {
+	games := make([]roblox.RecommendationGame, 0)
 
-	_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
-		for _, game := range games {
-			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
-				continue
+	for _, universeIDs := range lo.Chunk(universeIDs, 100) {
+		recommended, err := step.Run(ctx, "get-games-recommendations", func(ctx context.Context) ([]roblox.RecommendationGame, error) {
+			recommended := make([]roblox.RecommendationGame, 0)
+			for _, universeID := range universeIDs {
+				resp, err := e.Roblox.GetGameRecommendations(ctx, &roblox.GetGameRecommendationsReq{
+					UniverseID: universeID,
+				})
+				if err != nil {
+					return nil, err
+				}
+
+				recommended = append(recommended, resp.Games...)
 			}
-
-			err := e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
-				ID:         sqlc.NewID(),
-				UniverseID: game.UniverseID,
-			})
-			if err != nil {
-				return nil, err
-			}
-		}
-		return nil, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	universeIDs := mapset.NewSet[int64]()
-	for _, game := range games {
-		if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
-			continue
-		}
-
-		resp, err := step.Run(ctx, "get-game-recommendations", func(ctx context.Context) (*roblox.GetGameRecommendationsResp, error) {
-			return e.Roblox.GetGameRecommendations(ctx, &roblox.GetGameRecommendationsReq{
-				UniverseID: game.UniverseID,
-			})
+			return recommended, nil
 		})
 		if err != nil {
 			return nil, err
 		}
 
-		for _, recommendation := range resp.Games {
-			universeIDs.Add(recommendation.UniverseID)
-		}
+		games = append(games, recommended...)
 	}
 
-	universeIDList := universeIDs.ToSlice()
-	slices.Sort(universeIDList)
-	for _, universeIDs := range lo.Chunk(universeIDList, roblox.MaxNumberOfUniverseIDs) {
+	recommendedUniverseIDs := lo.Uniq(lo.Map(games, func(game roblox.RecommendationGame, _ int) int64 {
+		return game.UniverseID
+	}))
+
+	for _, universeIDs := range lo.Chunk(recommendedUniverseIDs, roblox.MaxNumberOfUniverseIDs) {
 		resp, err := step.Run(ctx, "get-games", func(ctx context.Context) (*roblox.GetGamesResp, error) {
 			return e.Roblox.GetGames(ctx, &roblox.GetGamesReq{
 				UniverseIDs: universeIDs,
@@ -454,6 +433,50 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 	}
 
 	return nil, nil
+}
+
+func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
+	games, err := step.Run(ctx, "get-candidate-games", func(ctx context.Context) ([]sqlc.RobloxChartsGame, error) {
+		games, err := e.Queries.GetRobloxChartsGamesInRun(ctx, input.Event.Data.RunID)
+		if err != nil {
+			return nil, err
+		}
+
+		return lo.Filter(games, func(game sqlc.RobloxChartsGame, _ int) bool {
+			return isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2)
+		}), nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = step.Run(ctx, "add-watched-games", func(ctx context.Context) (any, error) {
+		for _, game := range games {
+			err := e.Queries.CreateRobloxWatchedGame(ctx, sqlc.CreateRobloxWatchedGameParams{
+				ID:         sqlc.NewID(),
+				UniverseID: game.UniverseID,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+		return nil, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	watchedGames, err := step.Run(ctx, "get-watched-games", func(ctx context.Context) ([]sqlc.RobloxWatchedGame, error) {
+		return e.Queries.GetRobloxWatchedGames(ctx)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	universeIDs := lo.Map(watchedGames, func(game sqlc.RobloxWatchedGame, _ int) int64 {
+		return game.UniverseID
+	})
+	return e.addRobloxWatchedGamesFromRecommendations(ctx, universeIDs)
 }
 
 type RobloxWatchedRunCompleted struct {

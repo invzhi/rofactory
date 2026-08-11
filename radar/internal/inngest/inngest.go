@@ -53,7 +53,7 @@ func LoadFunctions(appctx *config.AppContext) error {
 	_, err = inngestgo.CreateFunction(
 		appctx.Inngest,
 		inngestgo.FunctionOpts{ID: "collect-roblox-watched-games-snapshot"},
-		inngestgo.CronTriggerWithJitter("15,45 * * * *", 1*time.Minute),
+		inngestgo.CronTriggerWithJitter("15,45 * * * *", 30*time.Second),
 		executor.CollectRobloxWatchedGamesSnapshot,
 	)
 	if err != nil {

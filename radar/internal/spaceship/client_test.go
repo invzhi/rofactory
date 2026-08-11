@@ -24,3 +24,18 @@ func TestClientCheckDomainAvailability(t *testing.T) {
 	require.NoError(t, err)
 	t.Logf("%+v", resp)
 }
+
+func TestClientCheckDomainsAvailability(t *testing.T) {
+	apiKey, ok := os.LookupEnv("SPACESHIP_API_KEY")
+	require.True(t, ok)
+	apiSecret, ok := os.LookupEnv("SPACESHIP_API_SECRET")
+	require.True(t, ok)
+
+	config := spaceship.Config{Debug: true, ApiKey: apiKey, ApiSecret: apiSecret}
+	client := spaceship.NewClient(config)
+
+	ctx := context.Background()
+	resp, err := client.CheckDomainsAvailability(ctx, []string{"drillblocksforbrainrots.wiki", "luckygardendefense.wiki"})
+	require.NoError(t, err)
+	t.Logf("%+v", resp)
+}

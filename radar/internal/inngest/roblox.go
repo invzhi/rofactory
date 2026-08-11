@@ -114,8 +114,6 @@ type RobloxChartsRunCompleted struct {
 }
 
 func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo.Input[RobloxChartsSortCollected]) (any, error) {
-	games := make(map[int64]roblox.Game, len(input.Event.Data.Sort.Games))
-
 	universeIDs := lo.Map(input.Event.Data.Sort.Games, func(game roblox.SortGame, _ int) int64 {
 		return game.UniverseID
 	})
@@ -129,62 +127,60 @@ func (e *Executor) CollectRobloxChartsGames(ctx context.Context, input inngestgo
 			return nil, err
 		}
 
-		for _, game := range resp.Games {
-			games[game.ID] = game
-		}
-	}
-
-	_, err := step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
-		for _, game := range input.Event.Data.Sort.Games {
-			detail, ok := games[game.UniverseID]
-			if !ok {
-				return sqlc.RobloxChartsGame{}, errors.New("cannot find roblox game in response")
-			}
-
-			err := e.DoTx(func(q *sqlc.Queries) error {
-				existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
-					RunID:      input.Event.Data.RunID,
-					UniverseID: game.UniverseID,
+		_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
+			for _, game := range resp.Games {
+				sortGame, ok := lo.Find(input.Event.Data.Sort.Games, func(sortGame roblox.SortGame) bool {
+					return sortGame.UniverseID == game.ID
 				})
-				switch {
-				case err == nil:
-					// Pass.
-				case errors.Is(err, sql.ErrNoRows):
-					existedOrCreatedGame, err = q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
-						ID:             sqlc.NewID(),
-						RunID:          input.Event.Data.RunID,
-						UniverseID:     game.UniverseID,
-						Name:           game.Name,
-						Playing:        game.PlayerCount,
-						TotalUpVotes:   game.TotalUpVotes,
-						TotalDownVotes: game.TotalDownVotes,
-						Genre:          detail.Genre,
-						GenreL1:        detail.GenreL1,
-						GenreL2:        detail.GenreL2,
-						CreatedAt:      detail.Created,
-						UpdatedAt:      detail.Updated,
-					})
-					if err != nil {
-						return err
-					}
-				default:
-					return err
+				if !ok {
+					return nil, inngestgo.NoRetryError(errors.New("cannot find roblox game in sort"))
 				}
 
-				return q.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
-					RunID:  input.Event.Data.RunID,
-					SortID: input.Event.Data.CreatedSortID,
-					GameID: existedOrCreatedGame.ID,
+				err := e.DoTx(func(q *sqlc.Queries) error {
+					existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
+						RunID:      input.Event.Data.RunID,
+						UniverseID: sortGame.UniverseID,
+					})
+					switch {
+					case err == nil:
+						// Pass.
+					case errors.Is(err, sql.ErrNoRows):
+						existedOrCreatedGame, err = q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
+							ID:             sqlc.NewID(),
+							RunID:          input.Event.Data.RunID,
+							UniverseID:     sortGame.UniverseID,
+							Name:           sortGame.Name,
+							Playing:        sortGame.PlayerCount,
+							TotalUpVotes:   sortGame.TotalUpVotes,
+							TotalDownVotes: sortGame.TotalDownVotes,
+							Genre:          game.Genre,
+							GenreL1:        game.GenreL1,
+							GenreL2:        game.GenreL2,
+							CreatedAt:      game.Created,
+							UpdatedAt:      game.Updated,
+						})
+						if err != nil {
+							return err
+						}
+					default:
+						return err
+					}
+
+					return q.CreateRobloxChartsSortGame(ctx, sqlc.CreateRobloxChartsSortGameParams{
+						RunID:  input.Event.Data.RunID,
+						SortID: input.Event.Data.CreatedSortID,
+						GameID: existedOrCreatedGame.ID,
+					})
 				})
-			})
-			if err != nil {
-				return nil, err
+				if err != nil {
+					return nil, err
+				}
 			}
+			return nil, nil
+		})
+		if err != nil {
+			return nil, err
 		}
-		return nil, nil
-	})
-	if err != nil {
-		return nil, err
 	}
 
 	runCompleted, err := step.Run(ctx, "mark-sort-completed", func(ctx context.Context) (bool, error) {
@@ -509,7 +505,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 			return nil, err
 		}
 
-		_, err = step.Run(ctx, "collect-watched-games", func(ctx context.Context) (any, error) {
+		_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
 			for _, game := range gamesResp.Games {
 				// Skip unavailable games.
 				if game.ID == 0 {

@@ -9,6 +9,10 @@ services:
       INNGEST_BASE_URL: http://inngest:8288
       DATABASE_URL: /.radar/db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate&_time_format=sqlite&_timezone=UTC
       ROBLOX_PROXY: http://127.0.0.1:7890
+      SPACESHIP_API_KEY:
+      SPACESHIP_API_SECRET:
+      CLOUDFLARE_ACCOUNT_ID:
+      CLOUDFLARE_API_TOKEN:
       MATTERMOST_WEBHOOK_URL:
     volumes:
       - ./rill/radar:/.radar

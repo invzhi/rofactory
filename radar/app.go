@@ -79,6 +79,17 @@ func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 		}
 
 		attachments := lo.Map(games, func(game sqlc.RobloxWatchedGameSnapshot, _ int) *model.MessageAttachment {
+			updatedAts, err := appctx.Queries.GetRobloxWatchedGameUpdateHistory(r.Context(), game.UniverseID)
+			if err != nil {
+				appctx.Logger.Error().Err(err).Msg("cannot find roblox watched game update history")
+			}
+
+			var updateHistory strings.Builder
+			for _, updatedAt := range updatedAts {
+				updateHistory.WriteString(updatedAt.Format(time.RFC3339))
+				updateHistory.WriteString("\n")
+			}
+
 			return &model.MessageAttachment{
 				Fallback: game.Name,
 				Title:    game.Name,
@@ -114,9 +125,9 @@ func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 						Short: true,
 					},
 					{
-						Title: "Updated",
-						Value: game.UpdatedAt.Format(time.RFC3339),
-						Short: true,
+						Title: "Update History",
+						Value: updateHistory.String(),
+						Short: false,
 					},
 					{
 						Title: "Domains",

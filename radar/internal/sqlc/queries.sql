@@ -170,3 +170,9 @@ WHERE run_id = (
     WHERE completed = TRUE
     ORDER BY id DESC LIMIT 1
 ) AND name LIKE ?;
+
+-- name: GetRobloxWatchedGameUpdateHistory :many
+SELECT DISTINCT updated_at
+FROM "roblox_watched_game_snapshot"
+WHERE universe_id = ?
+ORDER BY id DESC;

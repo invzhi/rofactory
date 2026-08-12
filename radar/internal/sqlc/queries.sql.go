@@ -752,6 +752,36 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInRun(ctx context.Context, runID 
 	return items, nil
 }
 
+const getRobloxWatchedGameUpdateHistory = `-- name: GetRobloxWatchedGameUpdateHistory :many
+SELECT DISTINCT updated_at
+FROM "roblox_watched_game_snapshot"
+WHERE universe_id = ?
+ORDER BY id DESC
+`
+
+func (q *Queries) GetRobloxWatchedGameUpdateHistory(ctx context.Context, universeID int64) ([]time.Time, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGameUpdateHistory, universeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []time.Time
+	for rows.Next() {
+		var updated_at time.Time
+		if err := rows.Scan(&updated_at); err != nil {
+			return nil, err
+		}
+		items = append(items, updated_at)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getRobloxWatchedGames = `-- name: GetRobloxWatchedGames :many
 SELECT id, universe_id, disabled
 FROM "roblox_watched_game"

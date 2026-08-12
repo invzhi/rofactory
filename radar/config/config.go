@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/inngest/inngestgo"
 	"github.com/rs/zerolog"
 	_ "modernc.org/sqlite"
@@ -22,17 +23,19 @@ type Config struct {
 	RobloxProxyURL       string `conf:"env:ROBLOX_PROXY"`
 	SpaceshipApiKey      string `conf:"required,env:SPACESHIP_API_KEY"`
 	SpaceshipApiSecret   string `conf:"required,env:SPACESHIP_API_SECRET"`
+	CloudflareAccountID  string `conf:"required,env:CLOUDFLARE_ACCOUNT_ID"`
 	MattermostWebhookURL string `conf:"required,env:MATTERMOST_WEBHOOK_URL"`
 }
 
 type AppContext struct {
-	Conf      Config
-	Logger    zerolog.Logger
-	db        *sql.DB
-	Queries   *sqlc.Queries
-	Inngest   inngestgo.Client
-	Roblox    *roblox.Client
-	Spaceship *spaceship.Client
+	Conf       Config
+	Logger     zerolog.Logger
+	db         *sql.DB
+	Queries    *sqlc.Queries
+	Inngest    inngestgo.Client
+	Roblox     *roblox.Client
+	Spaceship  *spaceship.Client
+	Cloudflare *cloudflare.Client
 }
 
 func NewAppContext(conf Config) (*AppContext, error) {
@@ -77,14 +80,17 @@ func NewAppContext(conf Config) (*AppContext, error) {
 		ApiSecret: conf.SpaceshipApiSecret,
 	})
 
+	cloudflare := cloudflare.NewClient()
+
 	return &AppContext{
-		Conf:      conf,
-		Logger:    logger,
-		db:        db,
-		Queries:   queries,
-		Inngest:   inngest,
-		Roblox:    roblox,
-		Spaceship: spaceship,
+		Conf:       conf,
+		Logger:     logger,
+		db:         db,
+		Queries:    queries,
+		Inngest:    inngest,
+		Roblox:     roblox,
+		Spaceship:  spaceship,
+		Cloudflare: cloudflare,
 	}, nil
 }
 

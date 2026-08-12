@@ -60,19 +60,21 @@ CREATE TABLE IF NOT EXISTS "roblox_watched_game" (
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_game_idx" ON "roblox_watched_game" (universe_id);
 
 CREATE TABLE IF NOT EXISTS "roblox_watched_game_snapshot" (
-    id               BIGINT   NOT NULL PRIMARY KEY,
-    run_id           BIGINT   NOT NULL,
+    id                 BIGINT NOT NULL PRIMARY KEY,
+    run_id             BIGINT NOT NULL,
 
-    universe_id      BIGINT   NOT NULL,
-    name             TEXT     NOT NULL,
-    playing          BIGINT   NOT NULL,
-    total_up_votes   BIGINT   NOT NULL,
-    total_down_votes BIGINT   NOT NULL,
-    genre            TEXT     NOT NULL,
-    genre_l1         TEXT     NOT NULL,
-    genre_l2         TEXT     NOT NULL,
-    created_at       DATETIME NOT NULL,
-    updated_at       DATETIME NOT NULL
+    universe_id        BIGINT NOT NULL,
+    name               TEXT   NOT NULL,
+    playing            BIGINT NOT NULL,
+    total_up_votes     BIGINT NOT NULL,
+    total_down_votes   BIGINT NOT NULL,
+    genre              TEXT   NOT NULL,
+    genre_l1           TEXT   NOT NULL,
+    genre_l2           TEXT   NOT NULL,
+    canonical_url_path TEXT   NOT NULL,
+
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_game_snapshot_idx" ON "roblox_watched_game_snapshot" (run_id, universe_id);

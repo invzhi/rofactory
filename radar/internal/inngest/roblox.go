@@ -545,18 +545,19 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 				}
 
 				_, err = e.Queries.CreateRobloxWatchedGameSnapshot(ctx, sqlc.CreateRobloxWatchedGameSnapshotParams{
-					ID:             sqlc.NewID(),
-					RunID:          run.ID,
-					UniverseID:     game.ID,
-					Name:           game.Name,
-					Playing:        game.Playing,
-					TotalUpVotes:   votes.UpVotes,
-					TotalDownVotes: votes.DownVotes,
-					Genre:          game.Genre,
-					GenreL1:        game.GenreL1,
-					GenreL2:        game.GenreL2,
-					CreatedAt:      game.Created,
-					UpdatedAt:      game.Updated,
+					ID:               sqlc.NewID(),
+					RunID:            run.ID,
+					UniverseID:       game.ID,
+					Name:             game.Name,
+					Playing:          game.Playing,
+					TotalUpVotes:     votes.UpVotes,
+					TotalDownVotes:   votes.DownVotes,
+					Genre:            game.Genre,
+					GenreL1:          game.GenreL1,
+					GenreL2:          game.GenreL2,
+					CanonicalUrlPath: game.CanonicalURLPath,
+					CreatedAt:        game.Created,
+					UpdatedAt:        game.Updated,
 				})
 				if err != nil {
 					return false, err

@@ -62,10 +62,12 @@ INSERT INTO "roblox_watched_game_snapshot" (
     genre,
     genre_l1,
     genre_l2,
+    canonical_url_path,
     created_at,
     updated_at
 )
 VALUES (
+    ?,
     ?,
     ?,
     ?,

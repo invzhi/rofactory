@@ -239,6 +239,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     genre,
     genre_l1,
     genre_l2,
+    canonical_url_path,
     created_at,
     updated_at
 )
@@ -254,23 +255,25 @@ VALUES (
     ?,
     ?,
     ?,
+    ?,
     ?
-) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
+) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 `
 
 type CreateRobloxWatchedGameSnapshotParams struct {
-	ID             ID        `json:"id"`
-	RunID          ID        `json:"run_id"`
-	UniverseID     int64     `json:"universe_id"`
-	Name           string    `json:"name"`
-	Playing        int64     `json:"playing"`
-	TotalUpVotes   int64     `json:"total_up_votes"`
-	TotalDownVotes int64     `json:"total_down_votes"`
-	Genre          string    `json:"genre"`
-	GenreL1        string    `json:"genre_l1"`
-	GenreL2        string    `json:"genre_l2"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	ID               ID        `json:"id"`
+	RunID            ID        `json:"run_id"`
+	UniverseID       int64     `json:"universe_id"`
+	Name             string    `json:"name"`
+	Playing          int64     `json:"playing"`
+	TotalUpVotes     int64     `json:"total_up_votes"`
+	TotalDownVotes   int64     `json:"total_down_votes"`
+	Genre            string    `json:"genre"`
+	GenreL1          string    `json:"genre_l1"`
+	GenreL2          string    `json:"genre_l2"`
+	CanonicalUrlPath string    `json:"canonical_url_path"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg CreateRobloxWatchedGameSnapshotParams) (RobloxWatchedGameSnapshot, error) {
@@ -285,6 +288,7 @@ func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg Creat
 		arg.Genre,
 		arg.GenreL1,
 		arg.GenreL2,
+		arg.CanonicalUrlPath,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -300,6 +304,7 @@ func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg Creat
 		&i.Genre,
 		&i.GenreL1,
 		&i.GenreL2,
+		&i.CanonicalUrlPath,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -657,7 +662,7 @@ func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxC
 }
 
 const getRobloxWatchedGameSnapshotsInRun = `-- name: GetRobloxWatchedGameSnapshotsInRun :many
-SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, created_at, updated_at
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = ?
 `
@@ -682,6 +687,7 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInRun(ctx context.Context, runID 
 			&i.Genre,
 			&i.GenreL1,
 			&i.GenreL2,
+			&i.CanonicalUrlPath,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {

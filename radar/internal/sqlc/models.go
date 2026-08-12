@@ -52,18 +52,19 @@ type RobloxWatchedGame struct {
 }
 
 type RobloxWatchedGameSnapshot struct {
-	ID             ID        `json:"id"`
-	RunID          ID        `json:"run_id"`
-	UniverseID     int64     `json:"universe_id"`
-	Name           string    `json:"name"`
-	Playing        int64     `json:"playing"`
-	TotalUpVotes   int64     `json:"total_up_votes"`
-	TotalDownVotes int64     `json:"total_down_votes"`
-	Genre          string    `json:"genre"`
-	GenreL1        string    `json:"genre_l1"`
-	GenreL2        string    `json:"genre_l2"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	ID               ID        `json:"id"`
+	RunID            ID        `json:"run_id"`
+	UniverseID       int64     `json:"universe_id"`
+	Name             string    `json:"name"`
+	Playing          int64     `json:"playing"`
+	TotalUpVotes     int64     `json:"total_up_votes"`
+	TotalDownVotes   int64     `json:"total_down_votes"`
+	Genre            string    `json:"genre"`
+	GenreL1          string    `json:"genre_l1"`
+	GenreL2          string    `json:"genre_l2"`
+	CanonicalUrlPath string    `json:"canonical_url_path"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 type RobloxWatchedRun struct {

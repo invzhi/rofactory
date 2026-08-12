@@ -67,7 +67,8 @@ type RobloxWatchedGameSnapshot struct {
 }
 
 type RobloxWatchedRun struct {
-	ID      ID        `json:"id"`
-	EventID string    `json:"event_id"`
-	EventTs time.Time `json:"event_ts"`
+	ID        ID        `json:"id"`
+	EventID   string    `json:"event_id"`
+	EventTs   time.Time `json:"event_ts"`
+	Completed bool      `json:"completed"`
 }

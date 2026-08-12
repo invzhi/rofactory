@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS "roblox_charts_sort_game" (
 CREATE TABLE IF NOT EXISTS "roblox_watched_run" (
     id         BIGINT   NOT NULL PRIMARY KEY,
     event_id   TEXT     NOT NULL,
-    event_ts   DATETIME NOT NULL
+    event_ts   DATETIME NOT NULL,
+    completed  BOOLEAN  NOT NULL DEFAULT FALSE
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS "roblox_watched_run_idx" ON "roblox_watched_run" (event_id);

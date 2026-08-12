@@ -143,6 +143,12 @@ FROM "roblox_watched_game"
 WHERE disabled = false
 ORDER BY id ASC;
 
+-- name: CompleteRobloxWatchedRun :one
+UPDATE "roblox_watched_run"
+SET completed = true
+WHERE id = ?
+RETURNING *;
+
 -- name: GetRobloxWatchedRun :one
 SELECT *
 FROM "roblox_watched_run"

@@ -589,6 +589,13 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 		}
 	}
 
+	run, err = step.Run(ctx, "mark-run-completed", func(ctx context.Context) (sqlc.RobloxWatchedRun, error) {
+		return e.Queries.CompleteRobloxWatchedRun(ctx, run.ID)
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	_, err = step.Send(ctx, "send-run-completed", inngestgo.GenericEvent[RobloxWatchedRunCompleted]{
 		Name: "roblox/watched.run.completed",
 		Data: RobloxWatchedRunCompleted{

@@ -36,6 +36,25 @@ func (q *Queries) CompleteRobloxChartsSort(ctx context.Context, id ID) error {
 	return err
 }
 
+const completeRobloxWatchedRun = `-- name: CompleteRobloxWatchedRun :one
+UPDATE "roblox_watched_run"
+SET completed = true
+WHERE id = ?
+RETURNING id, event_id, event_ts, completed
+`
+
+func (q *Queries) CompleteRobloxWatchedRun(ctx context.Context, id ID) (RobloxWatchedRun, error) {
+	row := q.db.QueryRowContext(ctx, completeRobloxWatchedRun, id)
+	var i RobloxWatchedRun
+	err := row.Scan(
+		&i.ID,
+		&i.EventID,
+		&i.EventTs,
+		&i.Completed,
+	)
+	return i, err
+}
+
 const createRobloxChartsGame = `-- name: CreateRobloxChartsGame :one
 INSERT INTO "roblox_charts_game" (
     id,
@@ -289,7 +308,7 @@ func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg Creat
 
 const createRobloxWatchedRun = `-- name: CreateRobloxWatchedRun :one
 INSERT INTO "roblox_watched_run" (id, event_id, event_ts)
-VALUES (?, ?, ?) RETURNING id, event_id, event_ts
+VALUES (?, ?, ?) RETURNING id, event_id, event_ts, completed
 `
 
 type CreateRobloxWatchedRunParams struct {
@@ -301,7 +320,12 @@ type CreateRobloxWatchedRunParams struct {
 func (q *Queries) CreateRobloxWatchedRun(ctx context.Context, arg CreateRobloxWatchedRunParams) (RobloxWatchedRun, error) {
 	row := q.db.QueryRowContext(ctx, createRobloxWatchedRun, arg.ID, arg.EventID, arg.EventTs)
 	var i RobloxWatchedRun
-	err := row.Scan(&i.ID, &i.EventID, &i.EventTs)
+	err := row.Scan(
+		&i.ID,
+		&i.EventID,
+		&i.EventTs,
+		&i.Completed,
+	)
 	return i, err
 }
 
@@ -705,7 +729,7 @@ func (q *Queries) GetRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGam
 }
 
 const getRobloxWatchedRun = `-- name: GetRobloxWatchedRun :one
-SELECT id, event_id, event_ts
+SELECT id, event_id, event_ts, completed
 FROM "roblox_watched_run"
 WHERE event_id = ?
 `
@@ -713,6 +737,11 @@ WHERE event_id = ?
 func (q *Queries) GetRobloxWatchedRun(ctx context.Context, eventID string) (RobloxWatchedRun, error) {
 	row := q.db.QueryRowContext(ctx, getRobloxWatchedRun, eventID)
 	var i RobloxWatchedRun
-	err := row.Scan(&i.ID, &i.EventID, &i.EventTs)
+	err := row.Scan(
+		&i.ID,
+		&i.EventID,
+		&i.EventTs,
+		&i.Completed,
+	)
 	return i, err
 }

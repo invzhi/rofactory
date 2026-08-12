@@ -2,6 +2,8 @@ services:
   radar:
     image: invzhi/radar
     build: radar
+    ports:
+      - 8000:8000
     environment:
       INNGEST_DEV: 1
       INNGEST_BASE_URL: http://inngest:8288

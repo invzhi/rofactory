@@ -160,3 +160,13 @@ WHERE event_id = ?;
 SELECT *
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = ?;
+
+-- name: GetRobloxWatchedGameSnapshotsInLatestRun :many
+SELECT *
+FROM "roblox_watched_game_snapshot"
+WHERE run_id = (
+    SELECT id
+    FROM "roblox_watched_run"
+    WHERE completed = TRUE
+    ORDER BY id DESC LIMIT 1
+) AND name LIKE ?;

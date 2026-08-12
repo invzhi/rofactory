@@ -661,6 +661,54 @@ func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxC
 	return items, nil
 }
 
+const getRobloxWatchedGameSnapshotsInLatestRun = `-- name: GetRobloxWatchedGameSnapshotsInLatestRun :many
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
+FROM "roblox_watched_game_snapshot"
+WHERE run_id = (
+    SELECT id
+    FROM "roblox_watched_run"
+    WHERE completed = TRUE
+    ORDER BY id DESC LIMIT 1
+) AND name LIKE ?
+`
+
+func (q *Queries) GetRobloxWatchedGameSnapshotsInLatestRun(ctx context.Context, name string) ([]RobloxWatchedGameSnapshot, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGameSnapshotsInLatestRun, name)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxWatchedGameSnapshot
+	for rows.Next() {
+		var i RobloxWatchedGameSnapshot
+		if err := rows.Scan(
+			&i.ID,
+			&i.RunID,
+			&i.UniverseID,
+			&i.Name,
+			&i.Playing,
+			&i.TotalUpVotes,
+			&i.TotalDownVotes,
+			&i.Genre,
+			&i.GenreL1,
+			&i.GenreL2,
+			&i.CanonicalUrlPath,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getRobloxWatchedGameSnapshotsInRun = `-- name: GetRobloxWatchedGameSnapshotsInRun :many
 SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 FROM "roblox_watched_game_snapshot"

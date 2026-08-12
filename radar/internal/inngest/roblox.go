@@ -19,10 +19,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
+	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/samber/lo"
 
 	"github.com/invzhi/rofactory/radar/config"
-	"github.com/invzhi/rofactory/radar/internal/mattermost"
 	"github.com/invzhi/rofactory/radar/internal/roblox"
 	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
@@ -297,61 +297,61 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 					return sort.SortDisplayName
 				})
 
-				attachments := []mattermost.Attachment{
+				attachments := []*model.MessageAttachment{
 					{
 						Fallback: "New Game in Sorts",
 						Title:    "New Game in Sorts",
-						Fields: []mattermost.Field{
+						Fields: []*model.MessageAttachmentField{
 							{
-								Short: true,
 								Title: "Name",
 								Value: game.Name,
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Sorts",
 								Value: strings.Join(sortDisplayNames, ", "),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Genre",
 								Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Playing",
 								Value: strconv.FormatInt(game.Playing, 10),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Up Vote",
 								Value: strconv.FormatInt(game.TotalUpVotes, 10),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Down Vote",
 								Value: strconv.FormatInt(game.TotalDownVotes, 10),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Rating",
 								Value: fmt.Sprintf("%.2f", float64(game.TotalUpVotes)/float64(game.TotalUpVotes+game.TotalDownVotes)*100),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Created",
 								Value: game.CreatedAt.Format(time.RFC3339),
+								Short: true,
 							},
 							{
-								Short: true,
 								Title: "Updated",
 								Value: game.UpdatedAt.Format(time.RFC3339),
+								Short: true,
 							},
 						},
 					},
 				}
 
-				body, err := json.Marshal(mattermost.Webhook{
+				body, err := json.Marshal(model.IncomingWebhookRequest{
 					Attachments: attachments,
 				})
 				if err != nil {
@@ -735,7 +735,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				game.Score, game.DayOverDay*100, game.RatingOfDay*100, game.WeekOverWeek*100, game.RatingOfWeek*100, game.Snapshot.Name)
 		}
 
-		body, err := json.Marshal(mattermost.Webhook{
+		body, err := json.Marshal(model.IncomingWebhookRequest{
 			Text: text.String(),
 		})
 		if err != nil {

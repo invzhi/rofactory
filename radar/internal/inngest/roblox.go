@@ -285,7 +285,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			}
 
 			_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
-				name := fmt.Sprintf("%s (%d)", game.Name, game.ID)
+				name := fmt.Sprintf("%s (%d)", game.Name, game.UniverseID)
 
 				sorts, err := e.Queries.GetRobloxChartsGameSorts(ctx, sqlc.GetRobloxChartsGameSortsParams{
 					RunID:  input.Event.Data.RunID,
@@ -580,7 +580,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 					}
 				}
 				unavailableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
-				err := e.Queries.DisableRobloxWatchedGame(ctx, unavailableUniverseIDs.ToSlice())
+				_, err := e.Queries.DisableRobloxWatchedGame(ctx, unavailableUniverseIDs.ToSlice())
 				if err != nil {
 					return nil, err
 				}

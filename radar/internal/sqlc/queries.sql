@@ -141,7 +141,7 @@ JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sor
 JOIN "roblox_charts_game" ON roblox_charts_sort_game.game_id = roblox_charts_game.id
 WHERE roblox_charts_game.universe_id = ?;
 
--- name: DisableRobloxWatchedGame :exec
+-- name: DisableRobloxWatchedGame :execrows
 UPDATE "roblox_watched_game"
 SET disabled = true
 WHERE universe_id IN (sqlc.slice(universe_ids));

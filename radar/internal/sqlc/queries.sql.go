@@ -427,6 +427,37 @@ func (q *Queries) GetRobloxChartsGame(ctx context.Context, arg GetRobloxChartsGa
 	return i, err
 }
 
+const getRobloxChartsGameSortDisplayNames = `-- name: GetRobloxChartsGameSortDisplayNames :many
+SELECT DISTINCT roblox_charts_sort.sort_display_name
+FROM "roblox_charts_sort_game"
+JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
+JOIN "roblox_charts_game" ON roblox_charts_sort_game.game_id = roblox_charts_game.id
+WHERE roblox_charts_game.universe_id = ?
+`
+
+func (q *Queries) GetRobloxChartsGameSortDisplayNames(ctx context.Context, universeID int64) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxChartsGameSortDisplayNames, universeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var sort_display_name string
+		if err := rows.Scan(&sort_display_name); err != nil {
+			return nil, err
+		}
+		items = append(items, sort_display_name)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getRobloxChartsGameSorts = `-- name: GetRobloxChartsGameSorts :many
 SELECT roblox_charts_sort.id, roblox_charts_sort.run_id, roblox_charts_sort.sort_id, roblox_charts_sort.sort_display_name, roblox_charts_sort.completed
 FROM "roblox_charts_sort_game"

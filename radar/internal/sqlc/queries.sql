@@ -134,6 +134,13 @@ FROM "roblox_charts_sort_game"
 JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
 WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?;
 
+-- name: GetRobloxChartsGameSortDisplayNames :many
+SELECT DISTINCT roblox_charts_sort.sort_display_name
+FROM "roblox_charts_sort_game"
+JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
+JOIN "roblox_charts_game" ON roblox_charts_sort_game.game_id = roblox_charts_game.id
+WHERE roblox_charts_game.universe_id = ?;
+
 -- name: DisableRobloxWatchedGame :exec
 UPDATE "roblox_watched_game"
 SET disabled = true

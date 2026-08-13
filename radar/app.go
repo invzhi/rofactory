@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"path"
 	"strconv"
@@ -69,16 +70,27 @@ func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlP
 func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/roblox", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/s", func(w http.ResponseWriter, r *http.Request) {
 		text := r.PostFormValue("text")
+		if len(text) == 0 {
+			_, _ = io.WriteString(w, "cannot search with empty text")
+			return
+		}
+
 		games, err := appctx.Queries.GetRobloxWatchedGameSnapshotsInLatestRun(r.Context(), "%"+text+"%")
-		if err != nil {
-			appctx.Logger.Error().Err(err).Msg("cannot find roblox watched game snapshots in lastest run")
-			w.WriteHeader(http.StatusInternalServerError)
+		if err != nil || len(games) == 0 {
+			_, _ = io.WriteString(w, "cannot find roblox watched game snapshots in lastest run")
+			return
+		}
+
+		if len(games) > 10 {
+			_, _ = io.WriteString(w, "too much games in result")
 			return
 		}
 
 		attachments := lo.Map(games, func(game sqlc.RobloxWatchedGameSnapshot, _ int) *model.MessageAttachment {
+			title := fmt.Sprintf("%s (%d)", game.Name, game.ID)
+
 			updatedAts, err := appctx.Queries.GetRobloxWatchedGameUpdateHistory(r.Context(), game.UniverseID)
 			if err != nil {
 				appctx.Logger.Error().Err(err).Msg("cannot find roblox watched game update history")
@@ -90,28 +102,33 @@ func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 				updateHistory.WriteString("\n")
 			}
 
+			sortDisplayNames, err := appctx.Queries.GetRobloxChartsGameSortDisplayNames(r.Context(), game.UniverseID)
+			if err != nil {
+				appctx.Logger.Error().Err(err).Msg("cannot find roblox charts game sort display names")
+			}
+
 			return &model.MessageAttachment{
-				Fallback: game.Name,
-				Title:    game.Name,
+				Fallback: title,
+				Title:    title,
 				Fields: []*model.MessageAttachmentField{
-					{
-						Title: "Genre",
-						Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
-						Short: true,
-					},
 					{
 						Title: "Playing",
 						Value: strconv.FormatInt(game.Playing, 10),
 						Short: true,
 					},
 					{
+						Title: "Genre",
+						Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
+						Short: true,
+					},
+					{
 						Title: "Up Vote",
-						Value: strconv.FormatInt(game.TotalUpVotes, 10),
+						Value: game.TotalUpVotes,
 						Short: true,
 					},
 					{
 						Title: "Down Vote",
-						Value: strconv.FormatInt(game.TotalDownVotes, 10),
+						Value: game.TotalDownVotes,
 						Short: true,
 					},
 					{
@@ -123,6 +140,11 @@ func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 						Title: "Created",
 						Value: game.CreatedAt.Format(time.RFC3339),
 						Short: true,
+					},
+					{
+						Title: "Sorts",
+						Value: strings.Join(sortDisplayNames, ", "),
+						Short: false,
 					},
 					{
 						Title: "Update History",
@@ -146,7 +168,7 @@ func newAPIServer(appctx *config.AppContext) (*http.Server, error) {
 			Attachments:  attachments,
 		})
 		if err != nil {
-			appctx.Logger.Error().Err(err).Msg("cannot encode response")
+			appctx.Logger.Error().Err(err).Msg("cannot encode command response")
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}

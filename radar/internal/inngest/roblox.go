@@ -285,6 +285,8 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 			}
 
 			_, err = step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
+				name := fmt.Sprintf("%s (%d)", game.Name, game.ID)
+
 				sorts, err := e.Queries.GetRobloxChartsGameSorts(ctx, sqlc.GetRobloxChartsGameSortsParams{
 					RunID:  input.Event.Data.RunID,
 					GameID: game.ID,
@@ -304,7 +306,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 						Fields: []*model.MessageAttachmentField{
 							{
 								Title: "Name",
-								Value: game.Name,
+								Value: name,
 								Short: true,
 							},
 							{
@@ -313,23 +315,23 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 								Short: true,
 							},
 							{
-								Title: "Genre",
-								Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
-								Short: true,
-							},
-							{
 								Title: "Playing",
 								Value: strconv.FormatInt(game.Playing, 10),
 								Short: true,
 							},
 							{
+								Title: "Genre",
+								Value: fmt.Sprintf("%s/%s/%s", game.Genre, game.GenreL1, game.GenreL2),
+								Short: true,
+							},
+							{
 								Title: "Up Vote",
-								Value: strconv.FormatInt(game.TotalUpVotes, 10),
+								Value: game.TotalUpVotes,
 								Short: true,
 							},
 							{
 								Title: "Down Vote",
-								Value: strconv.FormatInt(game.TotalDownVotes, 10),
+								Value: game.TotalDownVotes,
 								Short: true,
 							},
 							{

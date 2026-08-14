@@ -530,12 +530,10 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 			return nil, err
 		}
 
-		haveUnavailableGame, err := step.Run(ctx, "collect-games", func(ctx context.Context) (bool, error) {
-			var haveUnavailableGame bool
+		_, err = step.Run(ctx, "collect-games", func(ctx context.Context) (any, error) {
 			for _, game := range gamesResp.Games {
 				// Skip unavailable games.
 				if game.ID == 0 {
-					haveUnavailableGame = true
 					continue
 				}
 
@@ -566,30 +564,27 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 					return false, err
 				}
 			}
-			return haveUnavailableGame, nil
+			return nil, nil
 		})
 		if err != nil {
 			return nil, err
 		}
 
-		if haveUnavailableGame {
-			_, err = step.Run(ctx, "disable-unavailable-games", func(ctx context.Context) (any, error) {
-				availableUniverseIDs := mapset.NewSet[int64]()
-				for _, game := range gamesResp.Games {
-					if game.ID != 0 {
-						availableUniverseIDs.Add(game.ID)
-					}
+		_, err = step.Run(ctx, "disable-watched-games", func(ctx context.Context) (int64, error) {
+			availableUniverseIDs := mapset.NewSet[int64]()
+			for _, game := range gamesResp.Games {
+				if game.ID != 0 && isCandidateGame(game.Created, game.Genre, game.GenreL1, game.GenreL2) {
+					availableUniverseIDs.Add(game.ID)
 				}
-				unavailableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
-				_, err := e.Queries.DisableRobloxWatchedGame(ctx, unavailableUniverseIDs.ToSlice())
-				if err != nil {
-					return nil, err
-				}
-				return nil, err
-			})
-			if err != nil {
-				return nil, err
 			}
+			disableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
+			if disableUniverseIDs.IsEmpty() {
+				return 0, nil
+			}
+			return e.Queries.DisableRobloxWatchedGame(ctx, disableUniverseIDs.ToSlice())
+		})
+		if err != nil {
+			return nil, err
 		}
 	}
 

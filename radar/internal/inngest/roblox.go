@@ -554,6 +554,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 					Playing:          game.Playing,
 					TotalUpVotes:     votes.UpVotes,
 					TotalDownVotes:   votes.DownVotes,
+					FavoritedCount:   game.FavoritedCount,
 					Genre:            game.Genre,
 					GenreL1:          game.GenreL1,
 					GenreL2:          game.GenreL2,

@@ -236,6 +236,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     playing,
     total_up_votes,
     total_down_votes,
+    favorited_count,
     genre,
     genre_l1,
     genre_l2,
@@ -256,8 +257,9 @@ VALUES (
     ?,
     ?,
     ?,
+    ?,
     ?
-) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
+) RETURNING id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, favorited_count, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 `
 
 type CreateRobloxWatchedGameSnapshotParams struct {
@@ -268,6 +270,7 @@ type CreateRobloxWatchedGameSnapshotParams struct {
 	Playing          int64     `json:"playing"`
 	TotalUpVotes     int64     `json:"total_up_votes"`
 	TotalDownVotes   int64     `json:"total_down_votes"`
+	FavoritedCount   int64     `json:"favorited_count"`
 	Genre            string    `json:"genre"`
 	GenreL1          string    `json:"genre_l1"`
 	GenreL2          string    `json:"genre_l2"`
@@ -285,6 +288,7 @@ func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg Creat
 		arg.Playing,
 		arg.TotalUpVotes,
 		arg.TotalDownVotes,
+		arg.FavoritedCount,
 		arg.Genre,
 		arg.GenreL1,
 		arg.GenreL2,
@@ -301,6 +305,7 @@ func (q *Queries) CreateRobloxWatchedGameSnapshot(ctx context.Context, arg Creat
 		&i.Playing,
 		&i.TotalUpVotes,
 		&i.TotalDownVotes,
+		&i.FavoritedCount,
 		&i.Genre,
 		&i.GenreL1,
 		&i.GenreL2,
@@ -696,7 +701,7 @@ func (q *Queries) GetRobloxChartsSorts(ctx context.Context, runID ID) ([]RobloxC
 }
 
 const getRobloxWatchedGameSnapshotsInLatestRun = `-- name: GetRobloxWatchedGameSnapshotsInLatestRun :many
-SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, favorited_count, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = (
     SELECT id
@@ -723,6 +728,7 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInLatestRun(ctx context.Context, 
 			&i.Playing,
 			&i.TotalUpVotes,
 			&i.TotalDownVotes,
+			&i.FavoritedCount,
 			&i.Genre,
 			&i.GenreL1,
 			&i.GenreL2,
@@ -744,7 +750,7 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInLatestRun(ctx context.Context, 
 }
 
 const getRobloxWatchedGameSnapshotsInRun = `-- name: GetRobloxWatchedGameSnapshotsInRun :many
-SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
+SELECT id, run_id, universe_id, name, playing, total_up_votes, total_down_votes, favorited_count, genre, genre_l1, genre_l2, canonical_url_path, created_at, updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = ?
 `
@@ -766,6 +772,7 @@ func (q *Queries) GetRobloxWatchedGameSnapshotsInRun(ctx context.Context, runID 
 			&i.Playing,
 			&i.TotalUpVotes,
 			&i.TotalDownVotes,
+			&i.FavoritedCount,
 			&i.Genre,
 			&i.GenreL1,
 			&i.GenreL2,

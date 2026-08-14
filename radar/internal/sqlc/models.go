@@ -59,6 +59,7 @@ type RobloxWatchedGameSnapshot struct {
 	Playing          int64     `json:"playing"`
 	TotalUpVotes     int64     `json:"total_up_votes"`
 	TotalDownVotes   int64     `json:"total_down_votes"`
+	FavoritedCount   int64     `json:"favorited_count"`
 	Genre            string    `json:"genre"`
 	GenreL1          string    `json:"genre_l1"`
 	GenreL2          string    `json:"genre_l2"`

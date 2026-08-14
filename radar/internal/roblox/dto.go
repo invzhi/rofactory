@@ -68,7 +68,7 @@ type Game struct {
 	UntranslatedGenreL1 string `json:"untranslated_genre_l1"`
 	// IsAllGenre          bool   `json:"isAllGenre"`
 	// IsFavoritedByUser   bool   `json:"isFavoritedByUser"`
-	FavoritedCount   int    `json:"favoritedCount"`
+	FavoritedCount   int64  `json:"favoritedCount"`
 	CanonicalURLPath string `json:"canonicalUrlPath"`
 	// IsContentRestricted bool   `json:"isContentRestricted"`
 }

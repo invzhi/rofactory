@@ -59,6 +59,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     playing,
     total_up_votes,
     total_down_votes,
+    favorited_count,
     genre,
     genre_l1,
     genre_l2,
@@ -67,6 +68,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     updated_at
 )
 VALUES (
+    ?,
     ?,
     ?,
     ?,

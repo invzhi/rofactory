@@ -3,4 +3,4 @@
 
 SELECT universe_id, name
 FROM roblox_watched_game_snapshot
-WHERE run_id IN (SELECT id FROM roblox_watched_run ORDER BY id DESC LIMIT 1)
+WHERE run_id IN (SELECT id FROM roblox_watched_run WHERE completed = TRUE ORDER BY id DESC LIMIT 1)

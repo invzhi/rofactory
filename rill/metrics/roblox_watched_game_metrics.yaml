@@ -33,6 +33,10 @@ measures:
     display_name: Down votes
     expression: SUM(down_votes)
     format_preset: humanize
+  - name: favorited
+    display_name: Favorited
+    expression: SUM(favorited)
+    format_preset: humanize
   - name: rating
     display_name: Rating
     expression: SUM(up_votes) / (SUM(up_votes) + SUM(down_votes)) * 100

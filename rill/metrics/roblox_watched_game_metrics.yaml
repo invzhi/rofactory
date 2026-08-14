@@ -25,14 +25,6 @@ measures:
     display_name: Playing
     expression: AVG(playing)
     format_preset: humanize
-  - name: up_votes
-    display_name: Up votes
-    expression: SUM(up_votes)
-    format_preset: humanize
-  - name: down_votes
-    display_name: Down votes
-    expression: SUM(down_votes)
-    format_preset: humanize
   - name: favorited
     display_name: Favorited
     expression: SUM(favorited)

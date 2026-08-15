@@ -727,10 +727,22 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 
 	return step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
 		var text strings.Builder
-		text.WriteString("Momentum Games:")
+		text.WriteString("## Momentum Games\n")
+		text.WriteString("\n")
+		text.WriteString("| Name | Playing | Genre | Created | Day over Day | Rating of Day | Week over Week | Rating of Week |\n")
+		text.WriteString("| :--- | ------: | :---- | :------ | -----------: | ------------: | -------------: | -------------: |\n")
+
 		for _, game := range games {
-			fmt.Fprintf(&text, "Score: %.2f, DoD: %.2f%%, Rating of day: %.2f%%, WoW: %.2f%%, Rating of week: %.2f%%, Name: %s\n",
-				game.Score, game.DayOverDay*100, game.RatingOfDay*100, game.WeekOverWeek*100, game.RatingOfWeek*100, game.Snapshot.Name)
+			fmt.Fprintf(&text, "| %s | %d | %s/%s/%s | %s | %.2f%% | %.2f%% | %.2f%% | %.2f%% |\n",
+				game.Snapshot.Name,
+				game.Snapshot.Playing,
+				game.Snapshot.Genre, game.Snapshot.GenreL1, game.Snapshot.GenreL2,
+				game.Snapshot.CreatedAt.Format(time.RFC3339),
+				game.DayOverDay*100,
+				game.RatingOfDay*100,
+				game.WeekOverWeek*100,
+				game.RatingOfWeek*100,
+			)
 		}
 
 		body, err := json.Marshal(model.IncomingWebhookRequest{

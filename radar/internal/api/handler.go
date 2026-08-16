@@ -17,6 +17,7 @@ func NewHandler(appctx *config.AppContext) http.Handler {
 
 	mux.HandleFunc("/search", h.Search)
 	mux.HandleFunc("/disable", h.Disable)
+	mux.HandleFunc("/build", h.Build)
 
 	return mux
 }

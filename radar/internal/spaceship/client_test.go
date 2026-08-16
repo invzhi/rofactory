@@ -17,7 +17,8 @@ func TestClientCheckDomainAvailability(t *testing.T) {
 	require.True(t, ok)
 
 	config := spaceship.Config{Debug: true, ApiKey: apiKey, ApiSecret: apiSecret}
-	client := spaceship.NewClient(config)
+	client, err := spaceship.NewClient(config)
+	require.NoError(t, err)
 
 	ctx := context.Background()
 	resp, err := client.CheckDomainAvailability(ctx, "drillblocksforbrainrots.wiki")
@@ -32,7 +33,8 @@ func TestClientCheckDomainsAvailability(t *testing.T) {
 	require.True(t, ok)
 
 	config := spaceship.Config{Debug: true, ApiKey: apiKey, ApiSecret: apiSecret}
-	client := spaceship.NewClient(config)
+	client, err := spaceship.NewClient(config)
+	require.NoError(t, err)
 
 	ctx := context.Background()
 	resp, err := client.CheckDomainsAvailability(ctx, []string{"drillblocksforbrainrots.wiki", "luckygardendefense.wiki"})

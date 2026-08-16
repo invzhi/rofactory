@@ -11,6 +11,7 @@ require (
 	github.com/inngest/inngestgo v0.16.0
 	github.com/joho/godotenv v1.5.1
 	github.com/mattermost/mattermost/server/public v0.4.0
+	github.com/namecheap/go-spaceship-sdk v0.2.1
 	github.com/oklog/run v1.2.0
 	github.com/pressly/goose/v3 v3.27.3
 	github.com/rs/zerolog v1.35.1
@@ -65,6 +66,7 @@ require (
 	github.com/daixiang0/gci v0.13.5 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/denis-tingaikin/go-header v0.5.0 // indirect
+	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/dyatlov/go-opengraph/opengraph v0.0.0-20220524092352-606d7b1e5f8a // indirect
 	github.com/ettle/strcase v0.2.0 // indirect

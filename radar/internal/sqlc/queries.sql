@@ -170,7 +170,17 @@ SELECT *
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = ?;
 
--- name: GetRobloxWatchedGameSnapshotsInLatestRun :many
+-- name: GetRobloxWatchedGameSnapshotInLatestRun :one
+SELECT *
+FROM "roblox_watched_game_snapshot"
+WHERE run_id = (
+    SELECT id
+    FROM "roblox_watched_run"
+    WHERE completed = TRUE
+    ORDER BY id DESC LIMIT 1
+) AND universe_id = ?;
+
+-- name: SearchRobloxWatchedGameSnapshotsInLatestRun :many
 SELECT *
 FROM "roblox_watched_game_snapshot"
 WHERE run_id = (

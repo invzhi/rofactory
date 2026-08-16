@@ -23,6 +23,7 @@ type Config struct {
 	RobloxProxyURL       string `conf:"env:ROBLOX_PROXY"`
 	SpaceshipApiKey      string `conf:"required,env:SPACESHIP_API_KEY"`
 	SpaceshipApiSecret   string `conf:"required,env:SPACESHIP_API_SECRET"`
+	SpaceshipContactID   string `conf:"required,env:SPACESHIP_CONTACT_ID"`
 	CloudflareAccountID  string `conf:"required,env:CLOUDFLARE_ACCOUNT_ID"`
 	MattermostWebhookURL string `conf:"required,env:MATTERMOST_WEBHOOK_URL"`
 }
@@ -74,11 +75,15 @@ func NewAppContext(conf Config) (*AppContext, error) {
 		ProxyURL: conf.RobloxProxyURL,
 	})
 
-	spaceship := spaceship.NewClient(spaceship.Config{
+	spaceship, err := spaceship.NewClient(spaceship.Config{
 		Debug:     conf.Debug,
 		ApiKey:    conf.SpaceshipApiKey,
 		ApiSecret: conf.SpaceshipApiSecret,
+		ContactID: conf.SpaceshipContactID,
 	})
+	if err != nil {
+		return nil, err
+	}
 
 	cloudflare := cloudflare.NewClient()
 

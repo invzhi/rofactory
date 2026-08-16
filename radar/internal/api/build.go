@@ -37,7 +37,7 @@ func (h *Handler) Build(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_, err = h.Inngest.Send(r.Context(), inngestgo.GenericEvent[inngest.Website]{
-		Name: "mattermost/website.build.received",
+		Name: "mattermost/command.build.received",
 		Data: inngest.Website{
 			Domain:   domain,
 			Snapshot: snapshot,

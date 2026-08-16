@@ -70,5 +70,15 @@ func LoadFunctions(appctx *config.AppContext) error {
 		return err
 	}
 
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "register-domain"},
+		inngestgo.EventTrigger("mattermost/website.build.received", nil),
+		executor.PrepareDomain,
+	)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

@@ -14,10 +14,11 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/cloudflare-go/v7/intel"
 	"github.com/cloudflare/cloudflare-go/v7/registrar"
-	"github.com/invzhi/rofactory/radar/config"
-	"github.com/invzhi/rofactory/radar/internal/sqlc"
 	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/samber/lo"
+
+	"github.com/invzhi/rofactory/radar/config"
+	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
 
 func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlPath string) string {
@@ -70,7 +71,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	games, err := h.Queries.GetRobloxWatchedGameSnapshotsInLatestRun(r.Context(), "%"+text+"%")
+	games, err := h.Queries.SearchRobloxWatchedGameSnapshotsInLatestRun(r.Context(), "%"+text+"%")
 	if err != nil || len(games) == 0 {
 		_, _ = io.WriteString(w, "cannot find roblox watched game snapshots in lastest run")
 		return

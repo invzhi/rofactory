@@ -432,6 +432,9 @@ func (e *Executor) addRobloxWatchedGamesFromRecommendations(ctx context.Context,
 			}
 			return nil, nil
 		})
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	return nil, nil

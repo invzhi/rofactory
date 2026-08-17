@@ -45,7 +45,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO "roblox_watched_run" (id, event_id, event_ts)
 VALUES (?, ?, ?) RETURNING *;
 
--- name: CreateRobloxWatchedGame :exec
+-- name: CreateRobloxWatchedGame :execrows
 INSERT INTO "roblox_watched_game" (id, universe_id)
 VALUES (?, ?)
 ON CONFLICT DO NOTHING;
@@ -152,6 +152,11 @@ WHERE universe_id IN (sqlc.slice(universe_ids));
 SELECT *
 FROM "roblox_watched_game"
 WHERE disabled = false
+ORDER BY id ASC;
+
+-- name: GetAllRobloxWatchedGames :many
+SELECT *
+FROM "roblox_watched_game"
 ORDER BY id ASC;
 
 -- name: CompleteRobloxWatchedRun :one

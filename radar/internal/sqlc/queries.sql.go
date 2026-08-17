@@ -211,7 +211,7 @@ func (q *Queries) CreateRobloxChartsSortGame(ctx context.Context, arg CreateRobl
 	return err
 }
 
-const createRobloxWatchedGame = `-- name: CreateRobloxWatchedGame :exec
+const createRobloxWatchedGame = `-- name: CreateRobloxWatchedGame :execrows
 INSERT INTO "roblox_watched_game" (id, universe_id)
 VALUES (?, ?)
 ON CONFLICT DO NOTHING
@@ -222,9 +222,12 @@ type CreateRobloxWatchedGameParams struct {
 	UniverseID int64 `json:"universe_id"`
 }
 
-func (q *Queries) CreateRobloxWatchedGame(ctx context.Context, arg CreateRobloxWatchedGameParams) error {
-	_, err := q.db.ExecContext(ctx, createRobloxWatchedGame, arg.ID, arg.UniverseID)
-	return err
+func (q *Queries) CreateRobloxWatchedGame(ctx context.Context, arg CreateRobloxWatchedGameParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, createRobloxWatchedGame, arg.ID, arg.UniverseID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const createRobloxWatchedGameSnapshot = `-- name: CreateRobloxWatchedGameSnapshot :one
@@ -361,6 +364,35 @@ func (q *Queries) DisableRobloxWatchedGame(ctx context.Context, universeIds []in
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const getAllRobloxWatchedGames = `-- name: GetAllRobloxWatchedGames :many
+SELECT id, universe_id, disabled
+FROM "roblox_watched_game"
+ORDER BY id ASC
+`
+
+func (q *Queries) GetAllRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGame, error) {
+	rows, err := q.db.QueryContext(ctx, getAllRobloxWatchedGames)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RobloxWatchedGame
+	for rows.Next() {
+		var i RobloxWatchedGame
+		if err := rows.Scan(&i.ID, &i.UniverseID, &i.Disabled); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getRecentRobloxChartsRuns = `-- name: GetRecentRobloxChartsRuns :many

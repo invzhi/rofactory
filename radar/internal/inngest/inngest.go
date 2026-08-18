@@ -22,16 +22,6 @@ func LoadFunctions(appctx *config.AppContext) error {
 
 	_, err = inngestgo.CreateFunction(
 		appctx.Inngest,
-		inngestgo.FunctionOpts{ID: "collect-roblox-charts-games"},
-		inngestgo.EventTrigger("roblox/charts.sort.collected", nil),
-		executor.CollectRobloxChartsGames,
-	)
-	if err != nil {
-		return err
-	}
-
-	_, err = inngestgo.CreateFunction(
-		appctx.Inngest,
 		inngestgo.FunctionOpts{ID: "analyze-roblox-charts"},
 		inngestgo.EventTrigger("roblox/charts.run.completed", nil),
 		executor.AnalyzeRobloxCharts,
@@ -72,7 +62,7 @@ func LoadFunctions(appctx *config.AppContext) error {
 
 	_, err = inngestgo.CreateFunction(
 		appctx.Inngest,
-		inngestgo.FunctionOpts{ID: "register-domain"},
+		inngestgo.FunctionOpts{ID: "prepare-domain"},
 		inngestgo.EventTrigger("mattermost/command.build.received", nil),
 		executor.PrepareDomain,
 	)

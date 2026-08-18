@@ -3,6 +3,8 @@ package inngest
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
 
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/cloudflare-go/v7/zones"
@@ -21,34 +23,69 @@ type Website struct {
 
 func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Website]) (any, error) {
 	// TODO: support register domain in cloudflare.
-	resp, err := step.Run(ctx, "register-domain-on-spaceship", func(ctx context.Context) (*spaceship.RegisterDomainResp, error) {
-		return e.Spaceship.RegisterDomain(ctx, &spaceship.RegisterDomainReq{
-			Domain:    input.Event.Data.Domain,
-			AutoRenew: false,
-			Years:     1,
-		})
+	registed, err := step.Run(ctx, "check-domain-on-spaceship", func(ctx context.Context) (bool, error) {
+		availability, err := e.Spaceship.CheckDomainAvailability(ctx, input.Event.Data.Domain)
+		if err != nil {
+			return false, err
+		}
+
+		switch availability.Result {
+		case spaceship.DomainAvailabilityStatusAvailable:
+			return true, nil
+		case spaceship.DomainAvailabilityStatusTaken:
+			_, err := e.Spaceship.GetDomainInfo(ctx, input.Event.Data.Domain)
+			if err != nil {
+				var apiError *client.SpaceshipApiError
+				if errors.As(err, &apiError) && apiError.Status == http.StatusNotFound {
+					return false, inngestgo.NoRetryError(errors.New("domain is taken"))
+				}
+				return false, err
+			}
+			return true, nil
+		case spaceship.DomainAvailabilityStatusInvalidDomainName:
+			return false, inngestgo.NoRetryError(errors.New("domain is invalid"))
+		case spaceship.DomainAvailabilityStatusTLDNotSupported:
+			return false, inngestgo.NoRetryError(errors.New("TLD is not supported"))
+		case spaceship.DomainAvailabilityStatusUnexpectedError:
+			return false, inngestgo.NoRetryError(errors.New("unexpected error"))
+		default:
+			return false, inngestgo.NoRetryError(fmt.Errorf("unknown domain availability status: %s", availability.Result))
+		}
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	_, err = step.Run(ctx, "check-register-domain-on-spaceship", func(ctx context.Context) (*spaceship.ObtainAsyncOperationResp, error) {
-		resp, err := e.Spaceship.ObtainAsyncOperation(ctx, resp.AsyncOperationID)
+	if !registed {
+		resp, err := step.Run(ctx, "register-domain-on-spaceship", func(ctx context.Context) (*spaceship.RegisterDomainResp, error) {
+			return e.Spaceship.RegisterDomain(ctx, &spaceship.RegisterDomainReq{
+				Domain:    input.Event.Data.Domain,
+				AutoRenew: false,
+				Years:     1,
+			})
+		})
 		if err != nil {
 			return nil, err
 		}
 
-		switch resp.Status {
-		case spaceship.AsyncOperationStatusPending:
-			return nil, errors.New(string(resp.Details))
-		case spaceship.AsyncOperationStatusFailed:
-			return nil, inngestgo.NoRetryError(errors.New(string(resp.Details)))
-		default:
-			return resp, err
+		_, err = step.Run(ctx, "check-register-domain-on-spaceship", func(ctx context.Context) (*spaceship.ObtainAsyncOperationResp, error) {
+			resp, err := e.Spaceship.ObtainAsyncOperation(ctx, resp.AsyncOperationID)
+			if err != nil {
+				return nil, err
+			}
+
+			switch resp.Status {
+			case spaceship.AsyncOperationStatusPending:
+				return nil, errors.New(string(resp.Details))
+			case spaceship.AsyncOperationStatusFailed:
+				return nil, inngestgo.NoRetryError(errors.New(string(resp.Details)))
+			default:
+				return resp, err
+			}
+		})
+		if err != nil {
+			return nil, err
 		}
-	})
-	if err != nil {
-		return nil, err
 	}
 
 	zone, err := step.Run(ctx, "create-zone-on-cloudflare", func(ctx context.Context) (*zones.Zone, error) {

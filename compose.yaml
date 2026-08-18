@@ -17,13 +17,19 @@ services:
       MATTERMOST_WEBHOOK_URL:
     volumes:
       - ./rill/radar:/.radar
+  builder:
+    image: invzhi/builder
+    build: builder
+    environment:
+      INNGEST_DEV: 1
+      INNGEST_BASE_URL: http://inngest:8288
   inngest:
     image: inngest/inngest:v1.38.1
     command: inngest dev --no-discovery --persist
     ports:
       - 8288:8288
     environment:
-      INNGEST_SDK_URL: http://radar:3000/api/inngest
+      INNGEST_SDK_URL: http://radar:3000/api/inngest,http://buider:3000/api/inngest
     volumes:
       - ./.inngest:/.inngest
   rill:

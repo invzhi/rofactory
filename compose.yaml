@@ -20,9 +20,16 @@ services:
   builder:
     image: invzhi/builder
     build: builder
+    ports:
+      - 3010:3010
     environment:
       INNGEST_DEV: 1
       INNGEST_BASE_URL: http://inngest:8288
+      CODEX_API_KEY:
+      CODEX_HTTPS_PROXY: http://127.0.0.1:7890
+    volumes:
+      - ./.codex:/root/.codex
+      - ./projects:/app/projects
   inngest:
     image: inngest/inngest:v1.38.1
     command: inngest dev --no-discovery --persist

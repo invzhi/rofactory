@@ -10,7 +10,7 @@ fastify.register(fastifyPlugin, {
   options: {},
 });
 
-fastify.listen({ port: 3000 }, function (err) {
+fastify.listen({ host: "0.0.0.0", port: 3010 }, function (err) {
   if (err) {
     fastify.log.error(err);
     process.exit(1);

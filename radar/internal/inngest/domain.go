@@ -17,8 +17,14 @@ import (
 )
 
 type Website struct {
-	Domain   string                         `json:"domain"`
-	Snapshot sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
+	ProjectName string                         `json:"projectName"`
+	Domain      string                         `json:"domain"`
+	Snapshot    sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
+}
+
+type CloudflareDomainPrepared struct {
+	ProjectName string      `json:"projectName"`
+	Zone        *zones.Zone `json:"zone"`
 }
 
 func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Website]) (any, error) {
@@ -98,11 +104,22 @@ func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Webs
 		return nil, err
 	}
 
-	return step.Run(ctx, "update-name-servers-on-spaceship", func(ctx context.Context) (any, error) {
+	_, err = step.Run(ctx, "update-name-servers-on-spaceship", func(ctx context.Context) (any, error) {
 		err := e.Spaceship.UpdateDomainNameServers(ctx, input.Event.Data.Domain, client.UpdateNameserverRequest{
 			Provider: client.CustomNameserverProvider,
 			Hosts:    zone.NameServers,
 		})
 		return nil, err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return step.Send(ctx, "send-domain-prepared", inngestgo.GenericEvent[any]{
+		Name: "cloudflare/domain.prepared",
+		Data: CloudflareDomainPrepared{
+			ProjectName: input.Event.Data.ProjectName,
+			Zone:        zone,
+		},
 	})
 }

@@ -36,11 +36,13 @@ func (h *Handler) Build(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	projectName := strings.ReplaceAll(strings.TrimSuffix(domain, ".wiki"), "-", "")
 	_, err = h.Inngest.Send(r.Context(), inngestgo.GenericEvent[inngest.Website]{
 		Name: "mattermost/command.build.received",
 		Data: inngest.Website{
-			Domain:   domain,
-			Snapshot: snapshot,
+			ProjectName: projectName,
+			Domain:      domain,
+			Snapshot:    snapshot,
 		},
 	})
 	if err != nil {

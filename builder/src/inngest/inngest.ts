@@ -1,10 +1,11 @@
 import path from "node:path";
 import { Inngest } from "inngest";
-import { Codex } from "@openai/codex-sdk";
-import { initRepository, openRepository } from "es-git";
 import { create, add, officialAddons } from "sv";
 import addon from "../svelte/addon.js";
+import { initRepository, openRepository } from "es-git";
+import { Codex } from "@openai/codex-sdk";
 import { Octokit } from "octokit";
+import Cloudflare from "cloudflare";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -31,6 +32,11 @@ if (!githubUsername) {
 const githubToken = process.env.GITHUB_TOKEN;
 if (!githubToken) {
   throw new Error("GITHUB_TOKEN is required");
+}
+
+const cloudflareAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (!cloudflareAccountId) {
+  throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
 }
 
 const buildRobloxWebsite = inngest.createFunction(
@@ -157,7 +163,158 @@ const buildRobloxWebsite = inngest.createFunction(
         },
       });
     });
+
+    await step.sendEvent("send-repository-pushed", {
+      name: "github/repository.pushed",
+      data: {
+        zone_id: event.data.zone.id,
+        hostname: event.data.zone.name,
+        projectName: event.data.projectName,
+        githubUserId: response.data.owner.id,
+        githubUsername: response.data.owner.login,
+        githubRepositoryId: response.data.id,
+        githubRepositoryName: response.data.name,
+      },
+    });
   },
 );
 
-export const functions = [buildRobloxWebsite];
+const deployRobloxWebsite = inngest.createFunction(
+  {
+    id: "deploy-roblox-website",
+    triggers: [{ event: "github/repository.pushed" }],
+  },
+  async ({ event, step }) => {
+    const cloudflare = new Cloudflare();
+
+    // See also https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/.
+
+    const worker = await step.run("create-worker", async () => {
+      return await cloudflare.workers.beta.workers.create({
+        account_id: cloudflareAccountId,
+        name: event.data.projectName,
+      });
+    });
+
+    const connectionUpsertResponse = await step.run(
+      "create-build-connection-to-github",
+      async () => {
+        // See also https://developers.cloudflare.com/api/resources/workers_builds/subresources/repos/subresources/connections/methods/upsert/.
+        interface ConnectionUpsertResponse {
+          repo_connection_uuid: string;
+        }
+        return await cloudflare
+          .put<{ result: ConnectionUpsertResponse }>(
+            `/accounts/${cloudflareAccountId}/builds/repos/connections`,
+            {
+              body: {
+                provider_account_id: event.data.githubUserId.toString(),
+                provider_account_name: event.data.githubUsername,
+                provider_type: "github",
+                repo_id: event.data.githubRepositoryId.toString(),
+                repo_name: event.data.githubRepositoryName,
+              },
+            },
+          )
+          ._thenUnwrap((obj) => obj.result);
+      },
+    );
+
+    const buildTokenCreateResponse = await step.run(
+      "create-build-token",
+      async () => {
+        const tokenVerifyResponse = await cloudflare.user.tokens.verify();
+
+        // See also https://developers.cloudflare.com/api/resources/workers_builds/subresources/tokens/methods/create/.
+        interface BuildTokenCreateResponse {
+          build_token_uuid: string;
+        }
+        return await cloudflare
+          .post<{ result: BuildTokenCreateResponse }>(
+            `/accounts/${cloudflareAccountId}/builds/tokens`,
+            {
+              body: {
+                build_token_name: `${event.data.projectName} build token`,
+                build_token_secret: process.env.CLOUDFLARE_API_TOKEN,
+                cloudflare_token_id: tokenVerifyResponse.id,
+              },
+            },
+          )
+          ._thenUnwrap((obj) => obj.result);
+      },
+    );
+
+    const triggerCreateReponse = await step.run(
+      "create-build-trigger",
+      async () => {
+        // See also https://developers.cloudflare.com/api/resources/workers_builds/subresources/triggers/methods/create/
+        interface TriggerCreateResponse {
+          trigger_uuid: string;
+        }
+        return await cloudflare
+          .post<{ result: TriggerCreateResponse }>(
+            `/accounts/${cloudflareAccountId}/builds/triggers`,
+            {
+              body: {
+                branch_includes: ["main"],
+                build_command: "pnpm run build",
+                build_token_uuid: buildTokenCreateResponse.build_token_uuid,
+                deploy_command: "pnpx wrangler deploy",
+                external_script_id: worker.id,
+                path_includes: ["*"],
+                repo_connection_uuid:
+                  connectionUpsertResponse.repo_connection_uuid,
+                root_directory: "/",
+                trigger_name: "Production Deploy",
+              },
+            },
+          )
+          ._thenUnwrap((obj) => obj.result);
+      },
+    );
+
+    await step.run("set-build-environment-variables", async () => {
+      // See also https://developers.cloudflare.com/api/resources/workers_builds/subresources/triggers/subresources/environment_variables/methods/upsert/.
+      return await cloudflare
+        .patch<{ result: unknown }>(
+          `/accounts/${cloudflareAccountId}/builds/triggers/${triggerCreateReponse.trigger_uuid}/environment_variables`,
+          {
+            body: {
+              PNPM_VERSION: {
+                is_secret: false,
+                value: "10.34.5",
+              },
+            },
+          },
+        )
+        ._thenUnwrap((obj) => obj.result);
+    });
+
+    await step.run("trigger-build", async () => {
+      // See also https://developers.cloudflare.com/api/resources/workers_builds/subresources/triggers/methods/create_build/.
+      return await cloudflare
+        .post<{ result: unknown }>(
+          `/accounts/${cloudflareAccountId}/builds/triggers/${triggerCreateReponse.trigger_uuid}/builds`,
+          {
+            body: {
+              branch: "main",
+            },
+          },
+        )
+        ._thenUnwrap((obj) => obj.result);
+    });
+
+    const domain = await step.run("attach-domain", async () => {
+      return await cloudflare.workers.domains.update({
+        account_id: cloudflareAccountId,
+        hostname: event.data.hostname,
+        service: worker.name,
+        zone_id: event.data.zone_id,
+      });
+    });
+
+    return domain;
+  },
+);
+
+export const functions = [buildRobloxWebsite, deployRobloxWebsite];

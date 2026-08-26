@@ -52,6 +52,7 @@ const buildRobloxWebsite = inngest.createFunction(
       });
       const thread = codex.startThread({
         model: "gpt-5.6-sol",
+        sandboxMode: "workspace-write",
         workingDirectory: workingDirectory,
         skipGitRepoCheck: true,
         networkAccessEnabled: true,

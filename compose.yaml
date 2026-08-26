@@ -28,6 +28,8 @@ services:
       INNGEST_BASE_URL: http://inngest:8288
       CODEX_API_KEY:
       CODEX_HTTPS_PROXY: http://127.0.0.1:7890
+      GIT_USER_NAME: Tianzhi Jin
+      GIT_USER_EMAIL: invzhi@protonmail.com
     volumes:
       - ./.codex:/home/builder/.codex
       - ./projects:/projects

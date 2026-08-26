@@ -14,18 +14,23 @@ version: 3.1
 ## ⚡ 执行原则（强制）
 
 ### 🚫 不要每步都问确认 — 直接执行
+
 Skill 写了流程 → 直接走 → 遇到障碍再报告。
 
 ### 🚫 Hub 页面不需要确认
+
 `/codes`, `/tier-list`, `/calculator` 等是**默认组成部分**，直接执行。
 
 ### 🚫 不要脑补，先调查
+
 没看过游戏本身，不准说"这个游戏没有计算需求"。
 
 ### 📁 项目路径默认规则
+
 新站点：`/Users/zirer/Projects/{domain-name}/`
 
 ### ⚠️ 两个已验证的同名 skill 禁止混淆
+
 - **`research/roblox-keyword-to-page`** — {site-a}.gg 每日运营管道（41页）
 - **`research/block-tales-site`** — {site-b}.com 每日运营管道
 
@@ -80,14 +85,15 @@ web_search "Roblox {游戏名} official site:roblox.com"
 ```
 
 必查信息：
-| 字段 | 来源 |
-|------|------|
-| 游戏名 | Roblox 商店页 |
-| 游戏 ID | URL 中的数字 |
-| 开发者 | Roblox 商店页 |
-| 类型（Genre）| Roblox 商店页 |
-| 当前版本 | YouTube 搜索 "Update" |
-| 热度数据 | Roblox 商店页（喜欢/访问）|
+
+| 字段          | 来源                       |
+| ------------- | -------------------------- |
+| 游戏名        | Roblox 商店页              |
+| 游戏 ID       | URL 中的数字               |
+| 开发者        | Roblox 商店页              |
+| 类型（Genre） | Roblox 商店页              |
+| 当前版本      | YouTube 搜索 "Update"      |
+| 热度数据      | Roblox 商店页（喜欢/访问） |
 
 ### Step 1.2: 判断工具类型（决策树）
 
@@ -118,6 +124,7 @@ web_search "Roblox {游戏名} official site:roblox.com"
 ### Step 1.3: 找游戏数据源
 
 按优先级：
+
 1. **YouTube 视频描述** — 创作者自己列的 Related Keywords
 2. **Gaming Media** — Beebom, PCGamesN, Eurogamer, Pocket Tactics, Game8
 3. **Roblox Wiki** — 官方 Wiki（如果有）
@@ -131,6 +138,7 @@ web_search "Roblox {游戏名} official site:roblox.com"
 ### Step 2.1: 多源关键词抓取
 
 **来源一：YouTube 视频描述（最重要）**
+
 ```bash
 # 搜索游戏最新视频
 web_search "site:youtube.com {游戏名} update 2026"
@@ -139,12 +147,14 @@ web_search "site:youtube.com {游戏名} update 2026"
 在视频描述底部找 "Related Keywords" 块 — 这是创作者自己的 SEO 目标词，高价值。
 
 **来源二：Gaming Media**
+
 ```bash
 web_search "{游戏名} codes wiki guide Beebom"
 web_search "{游戏名} tier list PCGamesN"
 ```
 
 **来源三：Google 相关搜索**
+
 ```bash
 web_search "{游戏名} calculator"
 web_search "{游戏名} simulator"
@@ -153,24 +163,24 @@ web_search "{游戏名} codes free"
 
 ### Step 2.2: 关键词分类
 
-| 类型 | 示例关键词 | 页面类型 |
-|------|-----------|---------|
-| Codes | `{游戏名} codes 2026`, `free {游戏名} codes` | `/codes` |
-| Calculator | `{游戏名} calculator`, `{游戏名} damage calculator` | `/calculator` |
-| Tier List | `{游戏名} tier list`, `best {游戏名} weapons` | `/tier-list` |
-| Guide | `{游戏名} guide`, `{游戏名} beginner guide` | `/beginner-guide` |
-| Wiki | `{游戏名} wiki`, `{游戏名} all items` | `/wiki` |
-| Update | `{游戏名} update`, `{游戏名} new update` | `/updates` |
+| 类型       | 示例关键词                                          | 页面类型          |
+| ---------- | --------------------------------------------------- | ----------------- |
+| Codes      | `{游戏名} codes 2026`, `free {游戏名} codes`        | `/codes`          |
+| Calculator | `{游戏名} calculator`, `{游戏名} damage calculator` | `/calculator`     |
+| Tier List  | `{游戏名} tier list`, `best {游戏名} weapons`       | `/tier-list`      |
+| Guide      | `{游戏名} guide`, `{游戏名} beginner guide`         | `/beginner-guide` |
+| Wiki       | `{游戏名} wiki`, `{游戏名} all items`               | `/wiki`           |
+| Update     | `{游戏名} update`, `{游戏名} new update`            | `/updates`        |
 
 ### Step 2.3: 价值评估
 
-| 信号 | 评估 |
-|------|------|
-| YouTube 50K+ views in <7 days | 高流量，确认需求 |
-| Gaming media "new" 标签 | 新鲜内容，竞争不充分 |
-| Beebom/PCGamesN 列出 | 高权威信号 |
-| Reddit only（无 gaming media）| 未确认信号，仅监控 |
-| YouTube description "Related Keywords" | 高意图，创作者验证 |
+| 信号                                   | 评估                 |
+| -------------------------------------- | -------------------- |
+| YouTube 50K+ views in <7 days          | 高流量，确认需求     |
+| Gaming media "new" 标签                | 新鲜内容，竞争不充分 |
+| Beebom/PCGamesN 列出                   | 高权威信号           |
+| Reddit only（无 gaming media）         | 未确认信号，仅监控   |
+| YouTube description "Related Keywords" | 高意图，创作者验证   |
 
 ### Step 2.4: 决策
 
@@ -210,9 +220,11 @@ Hub 页面（核心变现页）:
 ### Step 3.2: Calculator 类型选择（5种）
 
 #### 类型 A：加点模拟器（Stat/Build Calculator）
+
 **适用**：有属性点、技能树、觉醒系统的游戏
 **功能**：选择加点方案 → 计算总属性/战斗力
 **数据模型**：
+
 ```typescript
 interface StatBuild {
   id: string;
@@ -221,19 +233,21 @@ interface StatBuild {
   stats: Record<string, number>; // { strength: 50, defense: 200, ... }
   totalPower: number;
   bestFor: string[];
-  tier: 'S' | 'A' | 'B' | 'C';
+  tier: "S" | "A" | "B" | "C";
 }
 ```
 
 #### 类型 B：抽卡/掉落模拟器（Loot/Fruit Simulator）
+
 **适用**：有抽卡、开箱、掉落的游戏
 **功能**：模拟抽奖 → 展示结果（概率公示）
 **数据模型**：
+
 ```typescript
 interface LootPool {
   id: string;
   name: string;
-  rarity: 'Legendary' | 'Epic' | 'Rare' | 'Common';
+  rarity: "Legendary" | "Epic" | "Rare" | "Common";
   probability: number; // 0.01 = 1%
   image?: string;
   description: string;
@@ -244,15 +258,17 @@ interface GachaBanner {
   name: string;
   startDate: string;
   endDate: string;
-  rates: { legendary: number; epic: number; rare: number; common: number; };
+  rates: { legendary: number; epic: number; rare: number; common: number };
   items: LootPool[];
 }
 ```
 
 #### 类型 C：伤害/DPS 计算器（Damage Calculator）
+
 **适用**：有武器、技能伤害值的游戏
 **功能**：选择武器+技能 → 计算理论 DPS
 **数据模型**：
+
 ```typescript
 interface Weapon {
   id: string;
@@ -273,8 +289,10 @@ interface DamageResult {
 ```
 
 #### 类型 D：升级/刷怪路线计算器（Progression Calculator）
+
 **适用**：有等级、刷怪、农场机制的游戏
 **数据模型**：
+
 ```typescript
 interface FarmSpot {
   id: string;
@@ -288,8 +306,10 @@ interface FarmSpot {
 ```
 
 #### 类型 E：掉落表模拟器（Drop Table Simulator）
+
 **适用**：有 Boss 掉落、宝箱掉落的游戏
 **数据模型**：
+
 ```typescript
 interface DropTable {
   sourceName: string;
@@ -328,12 +348,12 @@ skill_view(name='roblox-site-architect', file_path='references/{game-slug}-game-
 
 ##### 素材清单
 
-| 素材 | 文件路径 | 规格 | 来源 |
-|------|---------|------|------|
-| **Favicon** | `public/favicon.svg` | SVG，32×32 | 自定义 SVG（游戏主题图标） |
-| **App Icon** | `public/favicon.svg` | 同上，共用 SVG | 同上 |
-| **Hero 背景图** | `public/hero-bg.jpg` | 1280×720，JPG | YouTube 视频截图 |
-| **OG 社交分享图** | `public/og-default.jpg` | 1200×630，JPG | YouTube 视频截图 resize |
+| 素材              | 文件路径                | 规格           | 来源                       |
+| ----------------- | ----------------------- | -------------- | -------------------------- |
+| **Favicon**       | `public/favicon.svg`    | SVG，32×32     | 自定义 SVG（游戏主题图标） |
+| **App Icon**      | `public/favicon.svg`    | 同上，共用 SVG | 同上                       |
+| **Hero 背景图**   | `public/hero-bg.jpg`    | 1280×720，JPG  | YouTube 视频截图           |
+| **OG 社交分享图** | `public/og-default.jpg` | 1200×630，JPG  | YouTube 视频截图 resize    |
 
 ##### SVG Favicon 规范（强制）
 
@@ -451,16 +471,16 @@ twitter: {
 skill_dir = ~/.hermes/skills/.archive/roblox-site-architect/resources/
 ```
 
-| 组件 | 资源路径 | 说明 |
-|------|---------|------|
-| `src/components/Header.tsx` | `resources/components/Header.tsx` | 顶部导航 |
-| `src/components/Footer.tsx` | `resources/components/Footer.tsx` | 底部免责 |
-| `src/lib/layout.tsx` | `resources/lib/layout.tsx` | 根布局（含 SEO metadata） |
-| `src/lib/data.ts` | `resources/lib/data.ts` | 数据读取函数 |
-| `src/lib/seo.ts` | `resources/lib/seo.ts` | Schema 构建函数 |
-| `src/lib/globals.css` | `resources/lib/globals.css` | Tailwind 入口 |
-| `public/robots.txt` | `resources/public/robots.txt` | 爬虫规则 |
-| `scripts/deploy.sh` | `resources/scripts/deploy.sh` | 部署脚本 |
+| 组件                        | 资源路径                          | 说明                      |
+| --------------------------- | --------------------------------- | ------------------------- |
+| `src/components/Header.tsx` | `resources/components/Header.tsx` | 顶部导航                  |
+| `src/components/Footer.tsx` | `resources/components/Footer.tsx` | 底部免责                  |
+| `src/lib/layout.tsx`        | `resources/lib/layout.tsx`        | 根布局（含 SEO metadata） |
+| `src/lib/data.ts`           | `resources/lib/data.ts`           | 数据读取函数              |
+| `src/lib/seo.ts`            | `resources/lib/seo.ts`            | Schema 构建函数           |
+| `src/lib/globals.css`       | `resources/lib/globals.css`       | Tailwind 入口             |
+| `public/robots.txt`         | `resources/public/robots.txt`     | 爬虫规则                  |
+| `scripts/deploy.sh`         | `resources/scripts/deploy.sh`     | 部署脚本                  |
 
 **复制命令（Python subprocess）：**
 
@@ -484,11 +504,11 @@ skill_view(name='roblox-site-architect', file_path='references/block-tales-site-
 
 必须核对的动态数据文件（需根据游戏重写，不能直接复制）：
 
-| 组件 | 说明 |
-|------|------|
-| `src/data/{type}.json` | 主数据文件（pickaxes.json / bosses.json 等）|
-| `src/app/sitemap.ts` | 动态 sitemap |
-| `src/app/[slug]/page.tsx` | 动态详情页（如果游戏有可索引项）|
+| 组件                      | 说明                                         |
+| ------------------------- | -------------------------------------------- |
+| `src/data/{type}.json`    | 主数据文件（pickaxes.json / bosses.json 等） |
+| `src/app/sitemap.ts`      | 动态 sitemap                                 |
+| `src/app/[slug]/page.tsx` | 动态详情页（如果游戏有可索引项）             |
 
 #### 第零步验证清单（必须逐项确认）
 
@@ -582,14 +602,26 @@ echo "Done. Now edit game.config.json and the data files to match your game."
     "siteDescription": "The ultimate {游戏名} companion — {核心工具}, codes, and guides. Updated {频率}.",
     "baseUrl": "https://{domain-name}",
     "primaryKeywords": ["{游戏名}", "{游戏名} Roblox", "{游戏名} codes"],
-    "secondaryKeywords": ["{游戏名} {tool}", "{游戏名} guide", "{游戏名} tier list"]
+    "secondaryKeywords": [
+      "{游戏名} {tool}",
+      "{游戏名} guide",
+      "{游戏名} tier list"
+    ]
   },
   "routes": [
     { "path": "/", "title": "{游戏名} Guide", "priority": "1.0" },
-    { "path": "/calculator", "title": "{游戏名} Calculator", "priority": "0.9" },
+    {
+      "path": "/calculator",
+      "title": "{游戏名} Calculator",
+      "priority": "0.9"
+    },
     { "path": "/codes", "title": "{游戏名} Codes", "priority": "0.9" },
     { "path": "/tier-list", "title": "{游戏名} Tier List", "priority": "0.9" },
-    { "path": "/beginner-guide", "title": "{游戏名} Beginner Guide", "priority": "0.8" },
+    {
+      "path": "/beginner-guide",
+      "title": "{游戏名} Beginner Guide",
+      "priority": "0.8"
+    },
     { "path": "/updates", "title": "{游戏名} Updates", "priority": "0.8" }
   ],
   "calculator": {
@@ -605,25 +637,31 @@ echo "Done. Now edit game.config.json and the data files to match your game."
 **页面文件**：`src/app/calculator/page.tsx`
 
 **通用结构**：
+
 - `'use client'` 标记（必须，Calculator 是交互式组件）
 - `useState` 管理输入状态
 - `useMemo` 计算结果（性能关键）
 - 实时显示计算结果
 
 **SEO 元数据**：
+
 ```typescript
 export const metadata: Metadata = {
-  title: '{游戏名} Calculator — {具体功能} ({年份})',
-  description: 'Calculate {具体功能} for {游戏名}. Updated {日期}.',
+  title: "{游戏名} Calculator — {具体功能} ({年份})",
+  description: "Calculate {具体功能} for {游戏名}. Updated {日期}.",
 };
 ```
 
 **FAQ Schema**（必须加，Google 精选片段）：
+
 ```typescript
 generateFaqSchema([
-  { question: 'How to use the {游戏名} Calculator?', answer: 'Select your...' },
-  { question: 'Is the {游戏名} Calculator free?', answer: 'Yes, completely free.' }
-])
+  { question: "How to use the {游戏名} Calculator?", answer: "Select your..." },
+  {
+    question: "Is the {游戏名} Calculator free?",
+    answer: "Yes, completely free.",
+  },
+]);
 ```
 
 ### Step 4.4: 生成 Codes 页面
@@ -632,16 +670,17 @@ Codes 页面的数据结构（`src/data/codes.json`）：
 
 ```typescript
 interface Code {
-  code: string;        // 兑换码
-  reward: string;      // 奖励描述
-  source: string;       // Beebom / PCGamesN / Reddit
-  addedDate: string;    // YYYY-MM-DD
-  status: 'active' | 'expired';
-  isNew?: boolean;      // 7天内新增的
+  code: string; // 兑换码
+  reward: string; // 奖励描述
+  source: string; // Beebom / PCGamesN / Reddit
+  addedDate: string; // YYYY-MM-DD
+  status: "active" | "expired";
+  isNew?: boolean; // 7天内新增的
 }
 ```
 
 Codes 页面的标准结构：
+
 1. **Hero Section** — H1 包含 "Codes" + 游戏名 + 最后更新时间
 2. **Active Codes Table** — 绿色徽章 + 一键复制按钮
 3. **Expired Codes Section** — 灰色，降低权重
@@ -656,7 +695,7 @@ Tier List 的数据结构（`src/data/tier-list.json`）：
 interface TierItem {
   id: string;
   name: string;
-  tier: 'S' | 'A' | 'B' | 'C' | 'D';
+  tier: "S" | "A" | "B" | "C" | "D";
   image?: string;
   description: string;
   stats?: Record<string, number | string>;
@@ -669,6 +708,7 @@ interface TierItem {
 ### Step 4.6: 其他页面生成
 
 按照 `routes` 数组，依次生成：
+
 - `/beginner-guide` — 新手攻略
 - `/updates` — 更新日志
 - `/wiki` — 百科页
@@ -680,6 +720,7 @@ interface TierItem {
 ### Step 4.7: 技术配置
 
 **tsconfig.json**：
+
 ```json
 {
   "compilerOptions": {
@@ -690,6 +731,7 @@ interface TierItem {
 ```
 
 **next.config.mjs**（必须是 `.mjs`，不是 `.ts`）：
+
 ```javascript
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -699,12 +741,14 @@ const nextConfig = {
 };
 export default nextConfig;
 ```
+
 ⚠️ Next.js 14.2 不支持 `next.config.ts`，必须用 `.mjs` 或 `.js`。
 
 **sitemap.ts**（必须加 `export const dynamic = 'force-static'`）：
+
 ```typescript
-import { MetadataRoute } from 'next';
-export const dynamic = 'force-static';
+import { MetadataRoute } from "next";
+export const dynamic = "force-static";
 // 从 game.config.json 的 routes 数组生成
 ```
 
@@ -725,20 +769,21 @@ npm run build 2>&1 | tail -30
 ```
 
 检查：
+
 - 所有路由显示 `○` 或 `●`（没有 `✗`）
 - 无 TypeScript 错误
 - 无 ESLint 错误
 
 ### Step 5.2: SEO 审计（硬性门槛，任一 ✗ 禁止上线）
 
-| 检查项 | 命令/方法 |
-|--------|----------|
-| robots.txt 存在且可访问 | `curl -s -o /dev/null -w "%{http_code}" https://{url}/robots.txt` → 200 |
-| sitemap.xml 包含全部页面 | `curl -s {url}/sitemap.xml \| grep -c '<loc>'` → 应 >10 |
-| 每个页面有 `<title>` | 浏览器 DevTools 检查 |
-| Canonical URL 正确 | 检查源码 |
-| Schema 无 JSON-LD 语法错误 | [validator.schema.org](https://validator.schema.org) |
-| LCP < 4s（移动端） | PageSpeed Insights |
+| 检查项                     | 命令/方法                                                               |
+| -------------------------- | ----------------------------------------------------------------------- |
+| robots.txt 存在且可访问    | `curl -s -o /dev/null -w "%{http_code}" https://{url}/robots.txt` → 200 |
+| sitemap.xml 包含全部页面   | `curl -s {url}/sitemap.xml \| grep -c '<loc>'` → 应 >10                 |
+| 每个页面有 `<title>`       | 浏览器 DevTools 检查                                                    |
+| Canonical URL 正确         | 检查源码                                                                |
+| Schema 无 JSON-LD 语法错误 | [validator.schema.org](https://validator.schema.org)                    |
+| LCP < 4s（移动端）         | PageSpeed Insights                                                      |
 
 ### Step 5.3: Git 提交
 
@@ -785,9 +830,11 @@ wrangler pages deploy out --project-name={project-name}
 ```
 
 **如果域名已添加到 Cloudflare**：
+
 - 登录 Cloudflare Dashboard → Pages → `{project-name}` 项目 → Settings → Custom domains → 添加 `{site-domain}.gg`
 
 **验证域名**：
+
 ```bash
 # 用 browser_navigate 打开正式域名，不要用 urllib（SSL 问题）
 browser_navigate url="https://{site-domain}.gg"
@@ -830,6 +877,7 @@ curl -s -o /dev/null -w "%{http_code}" "https://<deployment-url>/nonexistent-pag
 ```
 
 **已验证的工作流（直接复用）**：
+
 - `research/roblox-keyword-to-page` — {site-a}.gg 每日管道
 - `research/block-tales-site` — {site-b}.com 每日管道
 
@@ -839,11 +887,11 @@ curl -s -o /dev/null -w "%{http_code}" "https://<deployment-url>/nonexistent-pag
 
 ### Step B-1: 确定项目对应的 skill
 
-| 游戏站 | Skill |
-|--------|-------|
-| {site-a}.gg | `research/roblox-keyword-to-page` |
-| {site-b}.com | `research/block-tales-site` |
-| **新站点** | 需要创建新的每日运营 skill（见 Step B-2） |
+| 游戏站       | Skill                                     |
+| ------------ | ----------------------------------------- |
+| {site-a}.gg  | `research/roblox-keyword-to-page`         |
+| {site-b}.com | `research/block-tales-site`               |
+| **新站点**   | 需要创建新的每日运营 skill（见 Step B-2） |
 
 ### Step B-2: 为新站点创建每日运营 skill
 
@@ -863,15 +911,16 @@ category: research
 目标网站：{domain-name}（{repo-name} 仓库）
 
 ## 仓库信息
-
 ```
-路径:      /Users/zirer/Projects/{repo-name}
-技术栈:    Next.js + TypeScript (App Router)
-部署:      git push → Cloudflare Pages 自动部署
-数据文件:  src/data/game.config.json, src/data/{type}.json
-lib:       src/lib/data.ts
-Sitemap:   src/app/sitemap.ts
-siteUrl:   https://{domain-name}
+
+路径: /Users/zirer/Projects/{repo-name}
+技术栈: Next.js + TypeScript (App Router)
+部署: git push → Cloudflare Pages 自动部署
+数据文件: src/data/game.config.json, src/data/{type}.json
+lib: src/lib/data.ts
+Sitemap: src/app/sitemap.ts
+siteUrl: https://{domain-name}
+
 ```
 
 ## Step 1: 关键词挖掘
@@ -899,11 +948,13 @@ siteUrl:   https://{domain-name}
 ### 并行挖掘（用 delegate_task 并行跑）
 
 ```
+
 子任务1：YouTube 搜索 "{游戏名} {keyword}"
 子任务2：site:reddit.com "{游戏名} {keyword}"
 子任务3："{游戏名} {keyword}" update OR patch OR new
 子任务4：site:game8.com "{游戏名}"
-```
+
+````
 
 **cron 环境 Yahoo 搜索可用**（Bing/Google 全被 CAPTCHA 挡）。
 
@@ -944,7 +995,7 @@ find src/app -type f -name "page.tsx" | sort
 
 # 数据文件内容
 node -e "console.log(Object.keys(require('./src/data/game.config.json').routes || {}))"
-```
+````
 
 ---
 
@@ -970,12 +1021,15 @@ export const metadata: Metadata = {
 export default function Page() {
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", item: siteConfig.domain },
-    { name: "{PageName}", item: `${siteConfig.domain}/{page-slug}` }
+    { name: "{PageName}", item: `${siteConfig.domain}/{page-slug}` },
   ]);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* 页面内容 */}
     </main>
   );
@@ -999,12 +1053,14 @@ export default function Page() {
 
 ```typescript
 // changeFrequency — 只有 /codes 和 /updates 是 daily
-route === "/codes" || route === "/updates" ? "daily" : "weekly"
+route === "/codes" || route === "/updates" ? "daily" : "weekly";
 
 // priority — 只有首页/codes/tier-list/calculator 是 0.9
-route === "" ? 1
-  : route === "/codes" || route === "/tier-list" || route === "/calculator" ? 0.9
-  : 0.8
+route === ""
+  ? 1
+  : route === "/codes" || route === "/tier-list" || route === "/calculator"
+    ? 0.9
+    : 0.8;
 ```
 
 ---
@@ -1046,6 +1102,7 @@ result = subprocess.run(
 ```
 
 ⚠️ HTTPS push 超时 fallback：
+
 ```bash
 git remote set-url origin git@github.com:kennyzir/{repo-name}.git && git push && git remote set-url origin https://github.com/kennyzir/{repo-name}.git
 ```
@@ -1055,20 +1112,24 @@ git remote set-url origin git@github.com:kennyzir/{repo-name}.git && git push &&
 ## [SILENT] 输出规则
 
 > ⚠️ 这是独立于"无新内容"报告的输出指令。cron job 的分发层会：
+>
 > - 收到 `[SILENT]` → 抑制交付，不发报告
 > - 收到任何其他内容 → 正常发报告
 
 **必须输出 `[SILENT]` 的条件（同时满足）：**
+
 - 判定结果：没有高价值新关键词
 - 输出内容仅有：`"今日无新增关键词"` 或类似短句
 - 即：发现=报告，**未发现=输出精确 `[SILENT]`，不多说一个字**
 
 **禁止输出 `[SILENT]` 的情况：**
+
 - 发现新关键词，有页面要构建 → 正常写报告
 - 有 Update 发布或代码变更 → 正常写报告
 - 输出内容超过一行 → 永远不是 SILENT
 
 **输出格式模板（有新内容）：**
+
 ```
 ✅ 部署成功
 关键词：[新发现的关键]
@@ -1077,6 +1138,7 @@ commit: xxx
 ```
 
 **输出格式模板（无新内容）：**
+
 ```
 今日无新增关键词，继续监控。
 ```
@@ -1101,13 +1163,13 @@ commit: xxx
    - 真实数据示例（Bax/318万订阅）："I Took {Game Name} TOO FAR" → 揭露 Tier 10 系统
 
 0b. **🚫 不要跳过 Header/Footer/动态路由等核心组件**
-   本 skill 最高频失误第二名：把 block-tales-site 当"参考资料"而不是"施工标准"，导致建出来的站缺导航、缺 Footer、缺动态详情页、缺数据管道。
-   **每次建新站，对照 `references/block-tales-site-architecture.md` 的核对清单逐项确认。**
-   必须覆盖：layout.tsx（含 Header+Footer）、Header.tsx、Footer.tsx、lib/data.ts、lib/seo.ts、sitemap.ts 动态读取、[slug] 动态页、scripts/git-deploy.py、public/og-default.svg
+本 skill 最高频失误第二名：把 block-tales-site 当"参考资料"而不是"施工标准"，导致建出来的站缺导航、缺 Footer、缺动态详情页、缺数据管道。
+**每次建新站，对照 `references/block-tales-site-architecture.md` 的核对清单逐项确认。**
+必须覆盖：layout.tsx（含 Header+Footer）、Header.tsx、Footer.tsx、lib/data.ts、lib/seo.ts、sitemap.ts 动态读取、[slug] 动态页、scripts/git-deploy.py、public/og-default.svg
 
 0c. **🚫 HARD STOP 没有执行机制**
-   HARD STOP 写了"读完才能继续"，但没有验证手段，导致 agent 读完仍然跳过。
-   **第零步验证清单必须输出，不输出就不能进入 Step 4.1。**
+HARD STOP 写了"读完才能继续"，但没有验证手段，导致 agent 读完仍然跳过。
+**第零步验证清单必须输出，不输出就不能进入 Step 4.1。**
 
 1. sitemap 忘记更新 — 新页面加 sitemap 才能被 Google 发现
 2. `${monthYear}` 在 build 时 Next.js 自动替换，不需要手动处理
@@ -1123,7 +1185,8 @@ commit: xxx
 12. **`next.config.ts` Next.js 14.2 不支持** — 会报错 "configuring Next.js via 'next.config.ts' is not supported"。改用 `next.config.mjs`
 13. **wrangler pages deploy 前必须先 `wrangler pages project create`** — 否则报 "Project not found"
 14. **`execute_code` 写 TSX/JSON 文件会破坏内容** — execute_code 的 Python triple-quoted heredoc 写入多行内容时，会引入隐性字符错误（实践验证：money-making page 写坏，build 报 "Unexpected token `main`"）。写 TSX/JSON → 用 `write_file`。execute_code 只用于：目录创建、subprocess 调用、JSON 数据读取验证。
-```
+
+````
 
 ### Step B-3: 创建 cron job
 
@@ -1156,7 +1219,7 @@ cronjob action=create \
   repeat=365 \
   deliver=origin \
   skills='["{game-name}-keyword-to-page"]'
-```
+````
 
 ---
 
@@ -1164,23 +1227,23 @@ cronjob action=create \
 
 ### 数据模型速查
 
-| 类型 | 数据文件 | 页面路由 | 核心功能 |
-|------|---------|---------|---------|
-| A: Stat | `calculator-stat.json` | `/calculator` | 加点方案→总战力 |
-| B: Loot | `calculator-loot.json` | `/calculator` | 模拟抽卡/掉落概率 |
-| C: Damage | `calculator-damage.json` | `/calculator` | DPS 计算 |
+| 类型           | 数据文件                      | 页面路由      | 核心功能          |
+| -------------- | ----------------------------- | ------------- | ----------------- |
+| A: Stat        | `calculator-stat.json`        | `/calculator` | 加点方案→总战力   |
+| B: Loot        | `calculator-loot.json`        | `/calculator` | 模拟抽卡/掉落概率 |
+| C: Damage      | `calculator-damage.json`      | `/calculator` | DPS 计算          |
 | D: Progression | `calculator-progression.json` | `/calculator` | 刷怪路线/升级时间 |
-| E: Drop | `calculator-drop.json` | `/calculator` | Boss 掉落模拟 |
+| E: Drop        | `calculator-drop.json`        | `/calculator` | Boss 掉落模拟     |
 
 ### Calculator 页面模板（类型 A: Stat Calculator）
 
 ```tsx
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import type { Metadata } from 'next';
+import { useState, useMemo } from "react";
+import type { Metadata } from "next";
 
-import CALCULATOR_DATA from '@/data/calculator-stat.json';
+import CALCULATOR_DATA from "@/data/calculator-stat.json";
 
 interface StatBuild {
   id: string;
@@ -1189,32 +1252,42 @@ interface StatBuild {
   stats: Record<string, number>;
   totalPower: number;
   bestFor: string[];
-  tier: 'S' | 'A' | 'B' | 'C';
+  tier: "S" | "A" | "B" | "C";
 }
 
-const ALL_STATS = ['strength', 'defense', 'agility', 'intelligence', 'luck'] as const;
+const ALL_STATS = [
+  "strength",
+  "defense",
+  "agility",
+  "intelligence",
+  "luck",
+] as const;
 
 const TIER_COLORS: Record<string, string> = {
-  S: 'bg-red-500/20 text-red-400 border-red-500/40',
-  A: 'bg-orange-500/20 text-orange-400 border-orange-500/40',
-  B: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/40',
-  C: 'bg-gray-500/20 text-gray-400 border-gray-500/40',
+  S: "bg-red-500/20 text-red-400 border-red-500/40",
+  A: "bg-orange-500/20 text-orange-400 border-orange-500/40",
+  B: "bg-yellow-500/20 text-yellow-400 border-yellow-500/40",
+  C: "bg-gray-500/20 text-gray-400 border-gray-500/40",
 };
 
 const STAT_ICONS: Record<string, string> = {
-  strength: '💪',
-  defense: '🛡️',
-  agility: '⚡',
-  intelligence: '🧠',
-  luck: '🎲',
+  strength: "💪",
+  defense: "🛡️",
+  agility: "⚡",
+  intelligence: "🧠",
+  luck: "🎲",
 };
 
 export default function CalculatorPage() {
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
   const [customStats, setCustomStats] = useState<Record<string, number>>({
-    strength: 0, defense: 0, agility: 0, intelligence: 0, luck: 0,
+    strength: 0,
+    defense: 0,
+    agility: 0,
+    intelligence: 0,
+    luck: 0,
   });
-  const [activeTab, setActiveTab] = useState<'presets' | 'custom'>('presets');
+  const [activeTab, setActiveTab] = useState<"presets" | "custom">("presets");
 
   const builds = CALCULATOR_DATA.builds as StatBuild[];
 
@@ -1223,10 +1296,10 @@ export default function CalculatorPage() {
   }, [customStats]);
 
   const getCustomTier = (power: number): string => {
-    if (power >= 300) return 'S';
-    if (power >= 200) return 'A';
-    if (power >= 100) return 'B';
-    return 'C';
+    if (power >= 300) return "S";
+    if (power >= 200) return "A";
+    if (power >= 100) return "B";
+    return "C";
   };
 
   const selectedBuild = builds.find((b) => b.id === selectedBuildId);
@@ -1246,31 +1319,36 @@ export default function CalculatorPage() {
           {CALCULATOR_DATA.gameName} Calculator
         </h1>
         <p className="text-gray-500">
-          Plan your build and calculate stats. Updated {CALCULATOR_DATA.lastUpdated}.
+          Plan your build and calculate stats. Updated{" "}
+          {CALCULATOR_DATA.lastUpdated}.
         </p>
       </div>
 
       {/* Tab: Presets vs Custom */}
       <div className="flex gap-2 mb-6">
         <button
-          onClick={() => setActiveTab('presets')}
+          onClick={() => setActiveTab("presets")}
           className={`px-4 py-2 rounded-lg font-semibold text-sm ${
-            activeTab === 'presets' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+            activeTab === "presets"
+              ? "bg-blue-600 text-white"
+              : "bg-slate-100 dark:bg-slate-800"
           }`}
         >
           Preset Builds
         </button>
         <button
-          onClick={() => setActiveTab('custom')}
+          onClick={() => setActiveTab("custom")}
           className={`px-4 py-2 rounded-lg font-semibold text-sm ${
-            activeTab === 'custom' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+            activeTab === "custom"
+              ? "bg-blue-600 text-white"
+              : "bg-slate-100 dark:bg-slate-800"
           }`}
         >
           Custom Build
         </button>
       </div>
 
-      {activeTab === 'presets' && (
+      {activeTab === "presets" && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {builds.map((build) => (
             <button
@@ -1278,13 +1356,15 @@ export default function CalculatorPage() {
               onClick={() => setSelectedBuildId(build.id)}
               className={`p-4 rounded-xl border text-left ${
                 selectedBuildId === build.id
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30'
-                  : 'border-slate-200 dark:border-slate-700 hover:border-blue-300'
+                  ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30"
+                  : "border-slate-200 dark:border-slate-700 hover:border-blue-300"
               }`}
             >
               <div className="flex justify-between items-start mb-2">
                 <span className="font-bold">{build.name}</span>
-                <span className={`text-xs px-2 py-0.5 rounded border font-mono ${TIER_COLORS[build.tier]}`}>
+                <span
+                  className={`text-xs px-2 py-0.5 rounded border font-mono ${TIER_COLORS[build.tier]}`}
+                >
                   T{build.tier}
                 </span>
               </div>
@@ -1297,16 +1377,22 @@ export default function CalculatorPage() {
         </div>
       )}
 
-      {activeTab === 'custom' && (
+      {activeTab === "custom" && (
         <div className="mb-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             {ALL_STATS.map((stat) => (
-              <div key={stat} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border">
+              <div
+                key={stat}
+                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border"
+              >
                 <div className="flex justify-between items-center mb-2">
                   <span className="font-semibold text-sm">
-                    {STAT_ICONS[stat]} {stat.charAt(0).toUpperCase() + stat.slice(1)}
+                    {STAT_ICONS[stat]}{" "}
+                    {stat.charAt(0).toUpperCase() + stat.slice(1)}
                   </span>
-                  <span className="font-mono font-bold text-blue-600">{customStats[stat]}</span>
+                  <span className="font-mono font-bold text-blue-600">
+                    {customStats[stat]}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -1320,7 +1406,12 @@ export default function CalculatorPage() {
                     min={0}
                     max={300}
                     value={customStats[stat]}
-                    onChange={(e) => setCustomStats((prev) => ({ ...prev, [stat]: Number(e.target.value) }))}
+                    onChange={(e) =>
+                      setCustomStats((prev) => ({
+                        ...prev,
+                        [stat]: Number(e.target.value),
+                      }))
+                    }
                     className="flex-1 accent-blue-600"
                   />
                   <button
@@ -1337,13 +1428,17 @@ export default function CalculatorPage() {
           <div className="p-6 rounded-xl bg-gradient-to-br from-blue-50 to-purple-50 border">
             <div className="flex justify-between items-center mb-4">
               <span className="font-bold text-lg">Your Build</span>
-              <span className={`text-sm px-3 py-1 rounded-full border font-mono ${TIER_COLORS[getCustomTier(customTotalPower)]}`}>
+              <span
+                className={`text-sm px-3 py-1 rounded-full border font-mono ${TIER_COLORS[getCustomTier(customTotalPower)]}`}
+              >
                 T{getCustomTier(customTotalPower)}
               </span>
             </div>
             <div className="text-4xl font-black text-center">
               {customTotalPower.toLocaleString()}
-              <span className="text-lg text-gray-500 font-normal ml-2">Total Power</span>
+              <span className="text-lg text-gray-500 font-normal ml-2">
+                Total Power
+              </span>
             </div>
           </div>
         </div>
@@ -1351,12 +1446,19 @@ export default function CalculatorPage() {
 
       {selectedBuild && (
         <div className="mt-8 p-6 rounded-xl border">
-          <h2 className="text-xl font-bold mb-4">{selectedBuild.name} — Full Stats</h2>
+          <h2 className="text-xl font-bold mb-4">
+            {selectedBuild.name} — Full Stats
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
             {ALL_STATS.map((stat) => (
-              <div key={stat} className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 text-center">
+              <div
+                key={stat}
+                className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 text-center"
+              >
                 <div className="text-xs text-gray-500 uppercase">{stat}</div>
-                <div className="text-xl font-black">{selectedBuild.stats[stat] || 0}</div>
+                <div className="text-xl font-black">
+                  {selectedBuild.stats[stat] || 0}
+                </div>
               </div>
             ))}
           </div>
@@ -1364,7 +1466,10 @@ export default function CalculatorPage() {
             <h3 className="font-bold mb-2">Best For</h3>
             <div className="flex flex-wrap gap-2">
               {selectedBuild.bestFor.map((tag) => (
-                <span key={tag} className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-sm">
+                <span
+                  key={tag}
+                  className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-sm"
+                >
                   {tag}
                 </span>
               ))}
@@ -1378,13 +1483,18 @@ export default function CalculatorPage() {
         <h2 className="text-xl font-bold mb-4">Frequently Asked Questions</h2>
         <div className="space-y-4">
           <div>
-            <h3 className="font-semibold mb-1">How accurate is the calculator?</h3>
+            <h3 className="font-semibold mb-1">
+              How accurate is the calculator?
+            </h3>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Stats are based on official game data and community testing. Formulas are updated with each new game version.
+              Stats are based on official game data and community testing.
+              Formulas are updated with each new game version.
             </p>
           </div>
           <div>
-            <h3 className="font-semibold mb-1">Is the calculator free to use?</h3>
+            <h3 className="font-semibold mb-1">
+              Is the calculator free to use?
+            </h3>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
               Yes, completely free. No login or account required.
             </p>
@@ -1400,20 +1510,20 @@ export default function CalculatorPage() {
 
 ## References（参考文件索引）
 
-| 文件 | 内容 |
-|------|------|
-| `references/block-tales-site-architecture.md` | 模板站完整架构对照清单（layout/Header/Footer/data/lib/sitemap/[slug]） |
-| `references/keyword-to-page-pipeline.md` | 关键词挖掘 7 步管道 |
-| `references/{game-name}-game-data.md` | 游戏数据示例（codes、更新时间线） |
-| `references/codes-hub-template.md` | Codes 页面模板 |
-| `references/pickaxe-tycoon-game-data.md` | {Game Name} session data (YouTube creators, pickaxe list, tier system, codes status) |
-| `references/pickaxe-tycoon-retrospective.md` | 建站复盘文档（2026-05-27）：过程回顾、Bug清单、经验总结、方法复盘，下次建站前必读 |
+| 文件                                          | 内容                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `references/block-tales-site-architecture.md` | 模板站完整架构对照清单（layout/Header/Footer/data/lib/sitemap/[slug]）               |
+| `references/keyword-to-page-pipeline.md`      | 关键词挖掘 7 步管道                                                                  |
+| `references/{game-name}-game-data.md`         | 游戏数据示例（codes、更新时间线）                                                    |
+| `references/codes-hub-template.md`            | Codes 页面模板                                                                       |
+| `references/pickaxe-tycoon-game-data.md`      | {Game Name} session data (YouTube creators, pickaxe list, tier system, codes status) |
+| `references/pickaxe-tycoon-retrospective.md`  | 建站复盘文档（2026-05-27）：过程回顾、Bug清单、经验总结、方法复盘，下次建站前必读    |
 
 ⚠️ `resources/` 目录是**真实存在的**，不要无视它。Step 4.1 应该从这里复制模板文件，而不是自己从零写。
 
 ## 已验证的每日运营 Skill（直接使用）
 
-| Skill | 适用站点 |
-|-------|---------|
-| `research/roblox-keyword-to-page` | {site-a}.gg（41页，每日运营中）|
-| `research/block-tales-site` | {site-b}.com（每日运营中）|
+| Skill                             | 适用站点                        |
+| --------------------------------- | ------------------------------- |
+| `research/roblox-keyword-to-page` | {site-a}.gg（41页，每日运营中） |
+| `research/block-tales-site`       | {site-b}.com（每日运营中）      |

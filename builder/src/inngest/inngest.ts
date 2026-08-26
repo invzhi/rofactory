@@ -140,7 +140,7 @@ const buildRobloxWebsite = inngest.createFunction(
         auth: githubToken,
       });
 
-      return await octokit.request("POST /user/repos", {
+      return await octokit.rest.repos.createForAuthenticatedUser({
         name: event.data.projectName,
         private: true,
       });

@@ -15,8 +15,10 @@
   "packageManager": "pnpm@10.34.5",
   "dependencies": {
     "@openai/codex-sdk": "^0.147.0",
+    "@sveltejs/sv-utils": "^0.3.3",
     "fastify": "^5.12.0",
-    "inngest": "^4.18.1"
+    "inngest": "^4.18.1",
+    "sv": "^0.17.0"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

@@ -1,0 +1,43 @@
+import { basename, resolve } from "node:path";
+import { defineAddon, defineAddonOptions } from "sv";
+import { svelteConfig } from "@sveltejs/sv-utils";
+
+export default defineAddon({
+  id: "@invzhi/rosvelte",
+  options: defineAddonOptions().build(),
+
+  setup: ({ isKit, unsupported }) => {
+    if (!isKit) unsupported("Requires SvelteKit");
+  },
+
+  run: ({ sv, cwd }) => {
+    const projectName = basename(resolve(cwd));
+    const compatibilityDate = new Date().toISOString().slice(0, 10);
+
+    svelteConfig.edit({ sv, cwd }, ({ override }) => {
+      override({
+        output: {
+          bundleStrategy: "single",
+        },
+      });
+    });
+
+    sv.file("src/routes/+layout.ts", () => {
+      return "export const prerender = true;";
+    });
+
+    sv.file("wrangler.jsonc", () => {
+      return JSON.stringify(
+        {
+          name: projectName,
+          compatibility_date: compatibilityDate,
+          assets: {
+            directory: "build",
+          },
+        },
+        null,
+        2,
+      );
+    });
+  },
+});

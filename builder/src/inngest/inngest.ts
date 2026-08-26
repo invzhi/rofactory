@@ -1,7 +1,8 @@
-import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { Inngest } from "inngest";
 import { Codex } from "@openai/codex-sdk";
+import { create, add, officialAddons } from "sv";
+import addon from "../svelte/addon.js";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -21,7 +22,27 @@ const buildRobloxWebsite = inngest.createFunction(
         "/app/projects",
         event.data.projectName,
       );
-      await mkdir(workingDirectory);
+
+      create({
+        cwd: workingDirectory,
+        name: event.data.projectName,
+        template: "minimal",
+        types: "typescript",
+      });
+
+      await add({
+        cwd: workingDirectory,
+        addons: {
+          prettier: officialAddons.prettier,
+          eslint: officialAddons.eslint,
+          sveltekitAdapter: officialAddons.sveltekitAdapter,
+          addon,
+        },
+        options: {
+          sveltekitAdapter: { adapter: "static" },
+        },
+        packageManager: "pnpm",
+      });
 
       const codexHttpsProxy = process.env.CODEX_HTTPS_PROXY;
       const codex = new Codex({

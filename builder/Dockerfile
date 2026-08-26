@@ -8,7 +8,7 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --prod --frozen-lockfile
+	pnpm install --prod --frozen-lockfile
 
 FROM base AS build
 
@@ -16,7 +16,7 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+	pnpm install --frozen-lockfile
 
 COPY . .
 RUN pnpm build
@@ -35,11 +35,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 	--mount=type=cache,target=/var/lib/apt,sharing=locked \
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
+		git \
 		ripgrep
 
 # Setup user and group.
 RUN groupadd -g 1000 builder; \
-    useradd -m -u 1000 -s /bin/sh -g builder builder
+	useradd -m -u 1000 -s /bin/sh -g builder builder
 USER builder
 
 # Setup skills.

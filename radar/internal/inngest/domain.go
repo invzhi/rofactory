@@ -23,8 +23,9 @@ type Website struct {
 }
 
 type CloudflareDomainPrepared struct {
-	ProjectName string      `json:"projectName"`
-	Zone        *zones.Zone `json:"zone"`
+	ProjectName   string      `json:"projectName"`
+	RobloxGameUrl string      `json:"robloxGameUrl"`
+	Zone          *zones.Zone `json:"zone"`
 }
 
 func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Website]) (any, error) {
@@ -37,6 +38,8 @@ func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Webs
 
 		switch availability.Result {
 		case spaceship.DomainAvailabilityStatusAvailable:
+			// TODO: must check the price before register.
+			// availability.PremiumPricing[0].Price
 			return true, nil
 		case spaceship.DomainAvailabilityStatusTaken:
 			_, err := e.Spaceship.GetDomainInfo(ctx, input.Event.Data.Domain)
@@ -115,11 +118,13 @@ func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Webs
 		return nil, err
 	}
 
+	robloxGameUrl := "https://www.roblox.com" + input.Event.Data.Snapshot.CanonicalUrlPath
 	return step.Send(ctx, "send-domain-prepared", inngestgo.GenericEvent[any]{
 		Name: "cloudflare/domain.prepared",
 		Data: CloudflareDomainPrepared{
-			ProjectName: input.Event.Data.ProjectName,
-			Zone:        zone,
+			ProjectName:   input.Event.Data.ProjectName,
+			RobloxGameUrl: robloxGameUrl,
+			Zone:          zone,
 		},
 	})
 }

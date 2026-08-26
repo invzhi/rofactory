@@ -17,12 +17,9 @@ const buildRobloxWebsite = inngest.createFunction(
     triggers: [{ event: "cloudflare/domain.prepared" }],
   },
   async ({ event, step }) => {
-    return step.run("build-website-with-codex", async () => {
-      const workingDirectory = path.join(
-        "/app/projects",
-        event.data.projectName,
-      );
+    const workingDirectory = path.join("/app/projects", event.data.projectName);
 
+    step.run("create-project", async () => {
       create({
         cwd: workingDirectory,
         name: event.data.projectName,
@@ -30,7 +27,7 @@ const buildRobloxWebsite = inngest.createFunction(
         types: "typescript",
       });
 
-      await add({
+      return await add({
         cwd: workingDirectory,
         addons: {
           prettier: officialAddons.prettier,
@@ -43,7 +40,9 @@ const buildRobloxWebsite = inngest.createFunction(
         },
         packageManager: "pnpm",
       });
+    });
 
+    return step.run("build-with-codex", async () => {
       const codexHttpsProxy = process.env.CODEX_HTTPS_PROXY;
       const codex = new Codex({
         apiKey: codexApiKey,
@@ -58,13 +57,14 @@ const buildRobloxWebsite = inngest.createFunction(
         networkAccessEnabled: true,
       });
 
-      const result = await thread.run("hello");
-
+      const turn = await thread.run(`$roblox-site-architect
+        Build a website for Roblox game.
+        Roblox game url: ${event.data.robloxGameUrl}
+        Domain name: ${event.data.zone.name}
+      `);
       return {
-        directory: workingDirectory,
         threadId: thread.id,
-        summary: result.finalResponse,
-        usage: result.usage,
+        turn,
       };
     });
   },

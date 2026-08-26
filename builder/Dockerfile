@@ -11,4 +11,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 COPY . .
 RUN pnpm build
 
+RUN mkdir -p /root/.agents
+COPY skills /root/.agents/skills
+
 CMD ["node", "dist/index.js"]

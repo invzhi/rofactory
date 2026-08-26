@@ -17,7 +17,7 @@ const buildRobloxWebsite = inngest.createFunction(
     triggers: [{ event: "cloudflare/domain.prepared" }],
   },
   async ({ event, step }) => {
-    const workingDirectory = path.join("/app/projects", event.data.projectName);
+    const workingDirectory = path.join("/projects", event.data.projectName);
 
     step.run("create-project", async () => {
       create({

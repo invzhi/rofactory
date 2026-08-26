@@ -30,7 +30,7 @@ services:
       CODEX_HTTPS_PROXY: http://127.0.0.1:7890
     volumes:
       - ./.codex:/home/builder/.codex
-      - ./projects:/app/projects
+      - ./projects:/projects
   inngest:
     image: inngest/inngest:v1.38.1
     command: inngest dev --no-discovery --persist

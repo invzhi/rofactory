@@ -30,6 +30,8 @@ services:
       CODEX_HTTPS_PROXY: http://127.0.0.1:7890
       GIT_USER_NAME: Tianzhi Jin
       GIT_USER_EMAIL: invzhi@protonmail.com
+      GITHUB_USERNAME: invzhi
+      GITHUB_TOKEN:
     volumes:
       - ./.codex:/home/builder/.codex
       - ./projects:/projects

@@ -4,6 +4,7 @@ import { Codex } from "@openai/codex-sdk";
 import { initRepository, openRepository } from "es-git";
 import { create, add, officialAddons } from "sv";
 import addon from "../svelte/addon.js";
+import { Octokit } from "octokit";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -17,9 +18,19 @@ if (!gitUserName) {
   throw new Error("GIT_USER_NAME is required");
 }
 
-const gitUserEmail = process.env.GIT_USER_Email;
+const gitUserEmail = process.env.GIT_USER_EMAIL;
 if (!gitUserEmail) {
-  throw new Error("GIT_USER_NAME is required");
+  throw new Error("GIT_USER_EMAIL is required");
+}
+
+const githubUsername = process.env.GITHUB_USERNAME;
+if (!githubUsername) {
+  throw new Error("GITHUB_USERNAME is required");
+}
+
+const githubToken = process.env.GITHUB_TOKEN;
+if (!githubToken) {
+  throw new Error("GITHUB_TOKEN is required");
 }
 
 const buildRobloxWebsite = inngest.createFunction(
@@ -121,6 +132,29 @@ const buildRobloxWebsite = inngest.createFunction(
         author: signature,
         committer: signature,
         parents: [repo.head().target()!],
+      });
+    });
+
+    const response = await step.run("create-github-repository", async () => {
+      const octokit = new Octokit({
+        auth: githubToken,
+      });
+
+      return await octokit.request("POST /user/repos", {
+        name: event.data.projectName,
+        private: true,
+      });
+    });
+
+    await step.run("git-push-to-github", async () => {
+      const repo = await openRepository(workingDirectory);
+      const origin = repo.createRemote("origin", response.data.clone_url);
+      await origin.push(["HEAD:refs/heads/main"], {
+        credential: {
+          type: "Plain",
+          username: githubUsername,
+          password: githubToken,
+        },
       });
     });
   },

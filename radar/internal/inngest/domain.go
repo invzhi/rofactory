@@ -38,9 +38,7 @@ func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Webs
 
 		switch availability.Result {
 		case spaceship.DomainAvailabilityStatusAvailable:
-			// TODO: must check the price before register.
-			// availability.PremiumPricing[0].Price
-			return true, nil
+			return false, nil
 		case spaceship.DomainAvailabilityStatusTaken:
 			_, err := e.Spaceship.GetDomainInfo(ctx, input.Event.Data.Domain)
 			if err != nil {

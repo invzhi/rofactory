@@ -134,7 +134,7 @@ type RegisterDomainRequest struct {
 }
 
 type RegisterDomainResp struct {
-	AsyncOperationID string
+	AsyncOperationID string `json:"asyncOperationId"`
 }
 
 func (c *Client) RegisterDomain(ctx context.Context, req *RegisterDomainReq) (*RegisterDomainResp, error) {

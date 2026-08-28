@@ -14,6 +14,8 @@ export default defineAddon({
     const projectName = basename(resolve(cwd));
     const compatibilityDate = new Date().toISOString().slice(0, 10);
 
+    // Set bundle strategy to single.
+    // See also https://svelte.dev/docs/kit/configuration#output.
     svelteConfig.edit({ sv, cwd }, ({ override }) => {
       override({
         output: {
@@ -22,10 +24,14 @@ export default defineAddon({
       });
     });
 
+    // Enable prerender for all pages.
+    // See also https://svelte.dev/docs/kit/page-options.
     sv.file("src/routes/+layout.ts", () => {
       return "export const prerender = true;";
     });
 
+    // Cloudflare configuration.
+    // See also https://developers.cloudflare.com/workers/wrangler/configuration/.
     sv.file("wrangler.jsonc", () => {
       return JSON.stringify(
         {

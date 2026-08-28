@@ -15,8 +15,8 @@
  * - Heading hierarchy check
  */
 
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
 
 function auditHtml(filePath) {
   if (!fs.existsSync(filePath)) {
@@ -233,7 +233,7 @@ function auditHtml(filePath) {
           schemaTypes.push(data["@type"]);
           validSchemas++;
         }
-      } catch (e) {
+      } catch {
         results.push({
           type: "WARN",
           category: "Schema",

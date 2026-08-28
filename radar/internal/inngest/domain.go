@@ -16,7 +16,7 @@ import (
 	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
 
-type Website struct {
+type Site struct {
 	ProjectName string                         `json:"projectName"`
 	Domain      string                         `json:"domain"`
 	Snapshot    sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
@@ -28,7 +28,7 @@ type CloudflareDomainPrepared struct {
 	Zone          *zones.Zone `json:"zone"`
 }
 
-func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Website]) (any, error) {
+func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Site]) (any, error) {
 	// TODO: support register domain in cloudflare.
 	registed, err := step.Run(ctx, "check-domain-on-spaceship", func(ctx context.Context) (bool, error) {
 		availability, err := e.Spaceship.CheckDomainAvailability(ctx, input.Event.Data.Domain)

@@ -39,9 +39,9 @@ if (!cloudflareAccountId) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
 }
 
-const buildRobloxWebsite = inngest.createFunction(
+const buildRobloxSite = inngest.createFunction(
   {
-    id: "build-roblox-website",
+    id: "build-roblox-site",
     triggers: [{ event: "cloudflare/domain.prepared" }],
   },
   async ({ event, step }) => {
@@ -111,7 +111,7 @@ const buildRobloxWebsite = inngest.createFunction(
       });
 
       const turn = await thread.run(`$roblox-site-architect
-        Build a website for Roblox game.
+        Build a site for Roblox game.
         Roblox game url: ${event.data.robloxGameUrl}
         Domain name: ${event.data.zone.name}
       `);
@@ -133,7 +133,7 @@ const buildRobloxWebsite = inngest.createFunction(
         name: gitUserName,
         email: gitUserEmail,
       };
-      return repo.commit(tree, "Build website with codex", {
+      return repo.commit(tree, "Build site with codex", {
         updateRef: "HEAD",
         author: signature,
         committer: signature,
@@ -179,9 +179,9 @@ const buildRobloxWebsite = inngest.createFunction(
   },
 );
 
-const deployRobloxWebsite = inngest.createFunction(
+const deployRobloxSite = inngest.createFunction(
   {
-    id: "deploy-roblox-website",
+    id: "deploy-roblox-site",
     triggers: [{ event: "github/repository.pushed" }],
   },
   async ({ event, step }) => {
@@ -317,4 +317,4 @@ const deployRobloxWebsite = inngest.createFunction(
   },
 );
 
-export const functions = [buildRobloxWebsite, deployRobloxWebsite];
+export const functions = [buildRobloxSite, deployRobloxSite];

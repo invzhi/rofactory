@@ -50,6 +50,11 @@ if (!googleOAuth2ClientSecret) {
   throw new Error("GOOGLE_OAUTH2_CLIENT_SECRET is required");
 }
 
+const googleOAuth2RefreshToken = process.env.GOOGLE_OAUTH2_REFRESH_TOKEN;
+if (!googleOAuth2RefreshToken) {
+  throw new Error("GOOGLE_OAUTH2_REFRESH_TOKEN is required");
+}
+
 const buildRobloxSite = inngest.createFunction(
   {
     id: "build-roblox-site",
@@ -339,11 +344,14 @@ const integrateSiteToGoogle = inngest.createFunction(
     triggers: [{ event: "cloudflare/worker.deployed" }],
   },
   async ({ event, step }) => {
-    return await step.run("add-to-google-search-console", async () => {
-      const auth = new google.auth.OAuth2(
-        googleOAuth2ClientId,
-        googleOAuth2ClientSecret,
-      );
+    return await step.run("add-to-search-console", async () => {
+      // See also https://developers.google.com/webmaster-tools/v1/how-tos/authorizing.
+      const auth = new google.auth.OAuth2({
+        clientId: googleOAuth2ClientId,
+        clientSecret: googleOAuth2ClientSecret,
+      });
+      auth.setCredentials({ refresh_token: googleOAuth2RefreshToken });
+
       const webmasters = google.webmasters({ version: "v3", auth });
       await webmasters.sites.add({
         siteUrl: `sc-domain:${event.data.hostname}`,

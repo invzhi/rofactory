@@ -6,6 +6,7 @@ import { initRepository, openRepository } from "es-git";
 import { Codex } from "@openai/codex-sdk";
 import { Octokit } from "octokit";
 import Cloudflare from "cloudflare";
+import { google } from "googleapis";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -37,6 +38,16 @@ if (!githubToken) {
 const cloudflareAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 if (!cloudflareAccountId) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
+}
+
+const googleOAuth2ClientId = process.env.GOOGLE_OAUTH2_CLIENT_ID;
+if (!googleOAuth2ClientId) {
+  throw new Error("GOOGLE_OAUTH2_CLIENT_ID is required");
+}
+
+const googleOAuth2ClientSecret = process.env.GOOGLE_OAUTH2_CLIENT_SECRET;
+if (!googleOAuth2ClientSecret) {
+  throw new Error("GOOGLE_OAUTH2_CLIENT_SECRET is required");
 }
 
 const buildRobloxSite = inngest.createFunction(
@@ -304,7 +315,7 @@ const deployRobloxSite = inngest.createFunction(
         ._thenUnwrap((obj) => obj.result);
     });
 
-    const domain = await step.run("attach-domain", async () => {
+    await step.run("attach-domain", async () => {
       return await cloudflare.workers.domains.update({
         account_id: cloudflareAccountId,
         hostname: event.data.hostname,
@@ -313,8 +324,36 @@ const deployRobloxSite = inngest.createFunction(
       });
     });
 
-    return domain;
+    await step.sendEvent("send-worker-deployed", {
+      name: "cloudflare/worker.deployed",
+      data: {
+        hostname: event.data.hostname,
+      },
+    });
   },
 );
 
-export const functions = [buildRobloxSite, deployRobloxSite];
+const integrateSiteToGoogle = inngest.createFunction(
+  {
+    id: "integrate-site-to-google",
+    triggers: [{ event: "cloudflare/worker.deployed" }],
+  },
+  async ({ event, step }) => {
+    return await step.run("add-to-google-search-console", async () => {
+      const auth = new google.auth.OAuth2(
+        googleOAuth2ClientId,
+        googleOAuth2ClientSecret,
+      );
+      const webmasters = google.webmasters({ version: "v3", auth });
+      await webmasters.sites.add({
+        siteUrl: `sc-domain:${event.data.hostname}`,
+      });
+    });
+  },
+);
+
+export const functions = [
+  buildRobloxSite,
+  deployRobloxSite,
+  integrateSiteToGoogle,
+];

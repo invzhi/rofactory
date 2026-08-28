@@ -34,6 +34,7 @@ services:
       GITHUB_TOKEN: # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
       CLOUDFLARE_ACCOUNT_ID: # https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/
       CLOUDFLARE_API_TOKEN: # https://developers.cloudflare.com/fundamentals/api/get-started/create-token/
+      GOOGLE_HTTPS_PROXY: http://127.0.0.1:7890
       GOOGLE_OAUTH2_CLIENT_ID: # https://developers.google.com/webmaster-tools/v1/how-tos/authorizing.
       GOOGLE_OAUTH2_CLIENT_SECRET:
       GOOGLE_OAUTH2_REFRESH_TOKEN: # https://developers.google.com/oauthplayground/

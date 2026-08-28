@@ -345,10 +345,14 @@ const integrateSiteToGoogle = inngest.createFunction(
   },
   async ({ event, step }) => {
     return await step.run("add-to-search-console", async () => {
+      const googleHttpsProxy = process.env.GOOGLE_HTTPS_PROXY;
       // See also https://developers.google.com/webmaster-tools/v1/how-tos/authorizing.
       const auth = new google.auth.OAuth2({
         clientId: googleOAuth2ClientId,
         clientSecret: googleOAuth2ClientSecret,
+        transporterOptions: googleHttpsProxy
+          ? { proxy: googleHttpsProxy }
+          : undefined,
       });
       auth.setCredentials({ refresh_token: googleOAuth2RefreshToken });
 

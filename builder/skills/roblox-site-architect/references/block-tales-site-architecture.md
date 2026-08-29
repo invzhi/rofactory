@@ -47,12 +47,10 @@
 │       ├── terms/+page.svelte
 │       └── privacy-policy/+page.svelte
 ├── static/
-│   ├── 404.html                    ← 静态托管未知路径兜底
-│   ├── robots.txt
-│   ├── favicon.svg
-│   └── og-default.jpg              ← OG 默认图（必须）
-└── scripts/
-    └── git-deploy.py               ← 部署脚本（按需）
+    ├── 404.html                    ← 静态托管未知路径兜底
+    ├── robots.txt
+    ├── favicon.svg
+    └── og-default.jpg              ← OG 默认图（必须）
 ```
 
 ## `svelte.config.js` 标准配置
@@ -360,27 +358,3 @@ find build -type f | sort
 ```
 
 验收时确认：首页、所有 Hub 页、每个动态 slug、`404.html`、`robots.txt` 和 `sitemap.xml` 都在 `build/` 中；随机打开生成的 HTML，正文、title、description、canonical 和 OG 标签必须无需运行 JavaScript即可读到。
-
-## `scripts/git-deploy.py` 标准脚本
-
-```python
-#!/usr/bin/env python3
-"""Git add + commit + push for {project-name}."""
-import subprocess
-import sys
-
-project = "/path/to/your/project"
-message = sys.argv[1] if len(sys.argv) > 1 else "chore: update"
-
-for command in [
-    ["git", "add", "-A"],
-    ["git", "commit", "-m", message],
-    ["git", "push"],
-]:
-    result = subprocess.run(command, cwd=project, capture_output=True, text=True)
-    if result.returncode != 0:
-        print("STDERR:", result.stderr.strip())
-        sys.exit(result.returncode)
-    if result.stdout.strip():
-        print(result.stdout.strip())
-```

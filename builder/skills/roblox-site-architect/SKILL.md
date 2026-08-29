@@ -567,7 +567,7 @@ interface TierItem {
 0b. **🚫 不要跳过 Header/Footer/动态路由等核心组件**
 本 skill 最高频失误第二名：把 block-tales-site 当"参考资料"而不是"施工标准"，导致建出来的站缺导航、缺 Footer、缺动态详情页、缺数据管道。
 **每次建新站，对照 `references/block-tales-site-architecture.md` 的核对清单逐项确认。**
-必须覆盖：`+layout.svelte`（含 Header+Footer）、`Header.svelte`、`Footer.svelte`、`lib/data.ts`、`lib/seo.ts`、构建期生成的 `sitemap.xml/+server.ts`、带 `entries()` 的 `[slug]` 静态详情页、`scripts/git-deploy.py`、`static/og-default.jpg`
+必须覆盖：`+layout.svelte`（含 Header+Footer）、`Header.svelte`、`Footer.svelte`、`lib/data.ts`、`lib/seo.ts`、构建期生成的 `sitemap.xml/+server.ts`、带 `entries()` 的 `[slug]` 静态详情页、`static/og-default.jpg`
 
 0c. **🚫 HARD STOP 没有执行机制**
 HARD STOP 写了"读完才能继续"，但没有验证手段，导致 agent 读完仍然跳过。

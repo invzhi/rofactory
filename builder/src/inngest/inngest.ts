@@ -6,7 +6,6 @@ import { initRepository, openRepository } from "es-git";
 import { Codex } from "@openai/codex-sdk";
 import { Octokit } from "octokit";
 import Cloudflare from "cloudflare";
-import { google } from "googleapis";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -38,21 +37,6 @@ if (!githubToken) {
 const cloudflareAccountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 if (!cloudflareAccountId) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
-}
-
-const googleOAuth2ClientId = process.env.GOOGLE_OAUTH2_CLIENT_ID;
-if (!googleOAuth2ClientId) {
-  throw new Error("GOOGLE_OAUTH2_CLIENT_ID is required");
-}
-
-const googleOAuth2ClientSecret = process.env.GOOGLE_OAUTH2_CLIENT_SECRET;
-if (!googleOAuth2ClientSecret) {
-  throw new Error("GOOGLE_OAUTH2_CLIENT_SECRET is required");
-}
-
-const googleOAuth2RefreshToken = process.env.GOOGLE_OAUTH2_REFRESH_TOKEN;
-if (!googleOAuth2RefreshToken) {
-  throw new Error("GOOGLE_OAUTH2_REFRESH_TOKEN is required");
 }
 
 const buildRobloxSite = inngest.createFunction(
@@ -183,9 +167,9 @@ const buildRobloxSite = inngest.createFunction(
     await step.sendEvent("send-repository-pushed", {
       name: "github/repository.pushed",
       data: {
+        projectName: event.data.projectName,
         zone_id: event.data.zone.id,
         hostname: event.data.zone.name,
-        projectName: event.data.projectName,
         githubUserId: response.data.owner.id,
         githubUsername: response.data.owner.login,
         githubRepositoryId: response.data.id,
@@ -338,34 +322,4 @@ const deployRobloxSite = inngest.createFunction(
   },
 );
 
-const integrateSiteToGoogle = inngest.createFunction(
-  {
-    id: "integrate-site-to-google",
-    triggers: [{ event: "cloudflare/worker.deployed" }],
-  },
-  async ({ event, step }) => {
-    return await step.run("add-to-search-console", async () => {
-      const googleHttpsProxy = process.env.GOOGLE_HTTPS_PROXY;
-      // See also https://developers.google.com/webmaster-tools/v1/how-tos/authorizing.
-      const auth = new google.auth.OAuth2({
-        clientId: googleOAuth2ClientId,
-        clientSecret: googleOAuth2ClientSecret,
-        transporterOptions: googleHttpsProxy
-          ? { proxy: googleHttpsProxy }
-          : undefined,
-      });
-      auth.setCredentials({ refresh_token: googleOAuth2RefreshToken });
-
-      const webmasters = google.webmasters({ version: "v3", auth });
-      await webmasters.sites.add({
-        siteUrl: `sc-domain:${event.data.hostname}`,
-      });
-    });
-  },
-);
-
-export const functions = [
-  buildRobloxSite,
-  deployRobloxSite,
-  integrateSiteToGoogle,
-];
+export const functions = [buildRobloxSite, deployRobloxSite];

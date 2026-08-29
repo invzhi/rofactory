@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/cloudflare/cloudflare-go/v7"
+	"github.com/cloudflare/cloudflare-go/v7/workers"
 	"github.com/cloudflare/cloudflare-go/v7/zones"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
@@ -23,9 +24,9 @@ type Site struct {
 }
 
 type CloudflareDomainPrepared struct {
-	ProjectName   string      `json:"projectName"`
-	RobloxGameUrl string      `json:"robloxGameUrl"`
-	Zone          *zones.Zone `json:"zone"`
+	ProjectName string                         `json:"projectName"`
+	Snapshot    sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
+	Zone        *zones.Zone                    `json:"zone"`
 }
 
 func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Site]) (any, error) {
@@ -116,13 +117,33 @@ func (e *Executor) PrepareDomain(ctx context.Context, input inngestgo.Input[Site
 		return nil, err
 	}
 
-	robloxGameUrl := "https://www.roblox.com" + input.Event.Data.Snapshot.CanonicalUrlPath
 	return step.Send(ctx, "send-domain-prepared", inngestgo.GenericEvent[any]{
 		Name: "cloudflare/domain.prepared",
 		Data: CloudflareDomainPrepared{
-			ProjectName:   input.Event.Data.ProjectName,
-			RobloxGameUrl: robloxGameUrl,
-			Zone:          zone,
+			ProjectName: input.Event.Data.ProjectName,
+			Snapshot:    input.Event.Data.Snapshot,
+			Zone:        zone,
 		},
+	})
+}
+
+type GitHub struct {
+	UserID         int64  `json:"userId"`
+	Username       string `json:"username"`
+	RepositoryID   int64  `json:"repositoryId"`
+	RepositoryName string `json:"repositoryName"`
+}
+
+type CloudflareWorkerDeployed struct {
+	ProjectName string                         `json:"projectName"`
+	Snapshot    sqlc.RobloxWatchedGameSnapshot `json:"snapshot"`
+	Zone        *zones.Zone                    `json:"zone"`
+	GitHub      GitHub                         `json:"github"`
+	Worker      workers.Worker                 `json:"worker"`
+}
+
+func (e *Executor) UpdateRobloxWatchedGameToDeployed(ctx context.Context, input inngestgo.Input[CloudflareWorkerDeployed]) (any, error) {
+	return step.Run(ctx, "update-watched-game-to-deployed", func(ctx context.Context) (any, error) {
+		return e.Queries.UpdateRobloxWatchedGameToDeployed(ctx, input.Event.Data.Snapshot.UniverseID)
 	})
 }

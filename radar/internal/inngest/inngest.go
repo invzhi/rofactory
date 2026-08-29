@@ -70,5 +70,15 @@ func LoadFunctions(appctx *config.AppContext) error {
 		return err
 	}
 
+	_, err = inngestgo.CreateFunction(
+		appctx.Inngest,
+		inngestgo.FunctionOpts{ID: "update-roblox-watched-game-to-deployed"},
+		inngestgo.EventTrigger("cloudflare/worker.deployed", nil),
+		executor.UpdateRobloxWatchedGameToDeployed,
+	)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

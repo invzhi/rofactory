@@ -200,3 +200,8 @@ SELECT DISTINCT updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE universe_id = ?
 ORDER BY id DESC;
+
+-- name: UpdateRobloxWatchedGameToDeployed :execrows
+UPDATE "roblox_watched_game"
+SET deployed = true
+WHERE universe_id = ?;

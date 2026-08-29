@@ -49,6 +49,7 @@ type RobloxWatchedGame struct {
 	ID         ID    `json:"id"`
 	UniverseID int64 `json:"universe_id"`
 	Disabled   bool  `json:"disabled"`
+	Deployed   bool  `json:"deployed"`
 }
 
 type RobloxWatchedGameSnapshot struct {

@@ -112,7 +112,7 @@ const buildRobloxSite = inngest.createFunction(
 
       const turn = await thread.run(`$roblox-site-architect
         Build a site for Roblox game.
-        Roblox game url: ${event.data.robloxGameUrl}
+        Roblox game url: https://www.roblox.com${event.data.snapshot.canonical_url_path}
         Domain name: ${event.data.zone.name}
       `);
       return {
@@ -167,13 +167,13 @@ const buildRobloxSite = inngest.createFunction(
     await step.sendEvent("send-repository-pushed", {
       name: "github/repository.pushed",
       data: {
-        projectName: event.data.projectName,
-        zone_id: event.data.zone.id,
-        domain: event.data.zone.name,
-        githubUserId: response.data.owner.id,
-        githubUsername: response.data.owner.login,
-        githubRepositoryId: response.data.id,
-        githubRepositoryName: response.data.name,
+        ...event.data,
+        github: {
+          userId: response.data.owner.id,
+          username: response.data.owner.login,
+          repositoryId: response.data.id,
+          repositoryName: response.data.name,
+        },
       },
     });
   },
@@ -208,11 +208,11 @@ const deployRobloxSite = inngest.createFunction(
             `/accounts/${cloudflareAccountId}/builds/repos/connections`,
             {
               body: {
-                provider_account_id: event.data.githubUserId.toString(),
-                provider_account_name: event.data.githubUsername,
+                provider_account_id: event.data.github.userId.toString(),
+                provider_account_name: event.data.github.username,
                 provider_type: "github",
-                repo_id: event.data.githubRepositoryId.toString(),
-                repo_name: event.data.githubRepositoryName,
+                repo_id: event.data.github.repositoryId.toString(),
+                repo_name: event.data.github.repositoryName,
               },
             },
           )
@@ -307,17 +307,17 @@ const deployRobloxSite = inngest.createFunction(
     await step.run("attach-domain", async () => {
       return await cloudflare.workers.domains.update({
         account_id: cloudflareAccountId,
-        hostname: event.data.domain,
+        hostname: event.data.zone.name,
         service: worker.name,
-        zone_id: event.data.zone_id,
+        zone_id: event.data.zone.id,
       });
     });
 
     await step.sendEvent("send-worker-deployed", {
       name: "cloudflare/worker.deployed",
       data: {
-        projectName: event.data.projectName,
-        domain: event.data.domain,
+        ...event.data,
+        worker: worker,
       },
     });
   },

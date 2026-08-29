@@ -367,7 +367,7 @@ func (q *Queries) DisableRobloxWatchedGame(ctx context.Context, universeIds []in
 }
 
 const getAllRobloxWatchedGames = `-- name: GetAllRobloxWatchedGames :many
-SELECT id, universe_id, disabled
+SELECT id, universe_id, disabled, deployed
 FROM "roblox_watched_game"
 ORDER BY id ASC
 `
@@ -381,7 +381,12 @@ func (q *Queries) GetAllRobloxWatchedGames(ctx context.Context) ([]RobloxWatched
 	var items []RobloxWatchedGame
 	for rows.Next() {
 		var i RobloxWatchedGame
-		if err := rows.Scan(&i.ID, &i.UniverseID, &i.Disabled); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.UniverseID,
+			&i.Disabled,
+			&i.Deployed,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -840,7 +845,7 @@ func (q *Queries) GetRobloxWatchedGameUpdateHistory(ctx context.Context, univers
 }
 
 const getRobloxWatchedGames = `-- name: GetRobloxWatchedGames :many
-SELECT id, universe_id, disabled
+SELECT id, universe_id, disabled, deployed
 FROM "roblox_watched_game"
 WHERE disabled = false
 ORDER BY id ASC
@@ -855,7 +860,12 @@ func (q *Queries) GetRobloxWatchedGames(ctx context.Context) ([]RobloxWatchedGam
 	var items []RobloxWatchedGame
 	for rows.Next() {
 		var i RobloxWatchedGame
-		if err := rows.Scan(&i.ID, &i.UniverseID, &i.Disabled); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.UniverseID,
+			&i.Disabled,
+			&i.Deployed,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -934,4 +944,18 @@ func (q *Queries) SearchRobloxWatchedGameSnapshotsInLatestRun(ctx context.Contex
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateRobloxWatchedGameToDeployed = `-- name: UpdateRobloxWatchedGameToDeployed :execrows
+UPDATE "roblox_watched_game"
+SET deployed = true
+WHERE universe_id = ?
+`
+
+func (q *Queries) UpdateRobloxWatchedGameToDeployed(ctx context.Context, universeID int64) (int64, error) {
+	result, err := q.db.ExecContext(ctx, updateRobloxWatchedGameToDeployed, universeID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }

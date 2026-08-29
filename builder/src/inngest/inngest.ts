@@ -169,7 +169,7 @@ const buildRobloxSite = inngest.createFunction(
       data: {
         projectName: event.data.projectName,
         zone_id: event.data.zone.id,
-        hostname: event.data.zone.name,
+        domain: event.data.zone.name,
         githubUserId: response.data.owner.id,
         githubUsername: response.data.owner.login,
         githubRepositoryId: response.data.id,
@@ -307,7 +307,7 @@ const deployRobloxSite = inngest.createFunction(
     await step.run("attach-domain", async () => {
       return await cloudflare.workers.domains.update({
         account_id: cloudflareAccountId,
-        hostname: event.data.hostname,
+        hostname: event.data.domain,
         service: worker.name,
         zone_id: event.data.zone_id,
       });
@@ -316,7 +316,8 @@ const deployRobloxSite = inngest.createFunction(
     await step.sendEvent("send-worker-deployed", {
       name: "cloudflare/worker.deployed",
       data: {
-        hostname: event.data.hostname,
+        projectName: event.data.projectName,
+        domain: event.data.domain,
       },
     });
   },

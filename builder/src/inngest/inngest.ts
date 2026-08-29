@@ -39,9 +39,9 @@ if (!cloudflareAccountId) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
 }
 
-const buildRobloxWebsite = inngest.createFunction(
+const buildRobloxSite = inngest.createFunction(
   {
-    id: "build-roblox-website",
+    id: "build-roblox-site",
     triggers: [{ event: "cloudflare/domain.prepared" }],
   },
   async ({ event, step }) => {
@@ -111,7 +111,7 @@ const buildRobloxWebsite = inngest.createFunction(
       });
 
       const turn = await thread.run(`$roblox-site-architect
-        Build a website for Roblox game.
+        Build a site for Roblox game.
         Roblox game url: ${event.data.robloxGameUrl}
         Domain name: ${event.data.zone.name}
       `);
@@ -133,7 +133,7 @@ const buildRobloxWebsite = inngest.createFunction(
         name: gitUserName,
         email: gitUserEmail,
       };
-      return repo.commit(tree, "Build website with codex", {
+      return repo.commit(tree, "Build site with codex", {
         updateRef: "HEAD",
         author: signature,
         committer: signature,
@@ -167,9 +167,9 @@ const buildRobloxWebsite = inngest.createFunction(
     await step.sendEvent("send-repository-pushed", {
       name: "github/repository.pushed",
       data: {
-        zone_id: event.data.zone.id,
-        hostname: event.data.zone.name,
         projectName: event.data.projectName,
+        zone_id: event.data.zone.id,
+        domain: event.data.zone.name,
         githubUserId: response.data.owner.id,
         githubUsername: response.data.owner.login,
         githubRepositoryId: response.data.id,
@@ -179,9 +179,9 @@ const buildRobloxWebsite = inngest.createFunction(
   },
 );
 
-const deployRobloxWebsite = inngest.createFunction(
+const deployRobloxSite = inngest.createFunction(
   {
-    id: "deploy-roblox-website",
+    id: "deploy-roblox-site",
     triggers: [{ event: "github/repository.pushed" }],
   },
   async ({ event, step }) => {
@@ -304,17 +304,23 @@ const deployRobloxWebsite = inngest.createFunction(
         ._thenUnwrap((obj) => obj.result);
     });
 
-    const domain = await step.run("attach-domain", async () => {
+    await step.run("attach-domain", async () => {
       return await cloudflare.workers.domains.update({
         account_id: cloudflareAccountId,
-        hostname: event.data.hostname,
+        hostname: event.data.domain,
         service: worker.name,
         zone_id: event.data.zone_id,
       });
     });
 
-    return domain;
+    await step.sendEvent("send-worker-deployed", {
+      name: "cloudflare/worker.deployed",
+      data: {
+        projectName: event.data.projectName,
+        domain: event.data.domain,
+      },
+    });
   },
 );
 
-export const functions = [buildRobloxWebsite, deployRobloxWebsite];
+export const functions = [buildRobloxSite, deployRobloxSite];

@@ -121,9 +121,9 @@ const buildRobloxSite = inngest.createFunction(
       };
     });
 
-    await step.run("git-commit", async () => {
-      const repo = await openRepository(workingDirectory);
+    const repo = await openRepository(workingDirectory);
 
+    await step.run("git-commit", async () => {
       const index = repo.index();
       index.addAll(["*"]);
       index.write();
@@ -153,8 +153,10 @@ const buildRobloxSite = inngest.createFunction(
     });
 
     await step.run("git-push-to-github", async () => {
-      const repo = await openRepository(workingDirectory);
-      const origin = repo.createRemote("origin", response.data.clone_url);
+      let origin = repo.findRemote("origin");
+      if (!origin) {
+        origin = repo.createRemote("origin", response.data.clone_url);
+      }
       await origin.push(["HEAD:refs/heads/main"], {
         credential: {
           type: "Plain",

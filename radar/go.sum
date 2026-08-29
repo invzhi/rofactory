@@ -297,8 +297,8 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/inngest/inngest v1.19.3 h1:cLsOkwVhNldcsW3qdczEz89EQfVXtxn1A1R2xss7sVQ=
 github.com/inngest/inngest v1.19.3/go.mod h1:QaKa4/z+QXLtFRIuRomRJUbjatZh0y1rUkow4h2cURQ=
-github.com/inngest/inngestgo v0.16.0 h1:Z7gp+8gRfQJTxtN/x8cE5NtZya8QEjT1D24X+z7VAkg=
-github.com/inngest/inngestgo v0.16.0/go.mod h1:41af4J9OMGnBm97hHtHdlMlF+2mkNBihU0uPmVCcZVE=
+github.com/inngest/inngestgo v0.16.1 h1:4Caog/aAQpwf+endU5Bs8olxnJuU+Q9WqaLIDQYhU9g=
+github.com/inngest/inngestgo v0.16.1/go.mod h1:41af4J9OMGnBm97hHtHdlMlF+2mkNBihU0uPmVCcZVE=
 github.com/jackc/pgpassfile v1.0.0 h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM=
 github.com/jackc/pgpassfile v1.0.0/go.mod h1:CEx0iS5ambNFdcRtxPj5JhEz+xB6uRky5eyVu/W2HEg=
 github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=

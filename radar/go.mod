@@ -8,7 +8,7 @@ require (
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/google/uuid v1.6.0
-	github.com/inngest/inngestgo v0.16.0
+	github.com/inngest/inngestgo v0.16.1
 	github.com/joho/godotenv v1.5.1
 	github.com/mattermost/mattermost/server/public v0.4.0
 	github.com/namecheap/go-spaceship-sdk v0.2.1

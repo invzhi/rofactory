@@ -34,9 +34,13 @@ services:
       GITHUB_TOKEN: # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
       CLOUDFLARE_ACCOUNT_ID: # https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/
       CLOUDFLARE_API_TOKEN: # https://developers.cloudflare.com/fundamentals/api/get-started/create-token/
+      grpc_proxy: http://127.0.0.1:7890
+      GOOGLE_APPLICATION_CREDENTIALS: rofactory.json # https://github.com/googleanalytics/nodejs-docs-samples/tree/main/google-analytics-admin
+      GOOGLE_ANALYTICS_ACCOUNT_ID:
     volumes:
       - ./.codex:/home/builder/.codex
       - ./projects:/projects
+      - ./rofactory.json:/app/rofactory.json
   inngest:
     image: inngest/inngest:v1.38.1
     command: inngest dev --no-discovery --persist

@@ -3,7 +3,7 @@ import { defineAddon, defineAddonOptions } from "sv";
 import { svelteConfig } from "@sveltejs/sv-utils";
 
 export default defineAddon({
-  id: "rofactory-builder",
+  id: "builder",
   options: defineAddonOptions().build(),
 
   setup: ({ isKit, unsupported }) => {

@@ -1,11 +1,13 @@
 import path from "node:path";
 import { Inngest } from "inngest";
 import { create, add, officialAddons } from "sv";
-import addon from "../svelte/addon.js";
+import builder from "../svelte/builder.js";
 import { initRepository, openRepository } from "es-git";
 import { Codex } from "@openai/codex-sdk";
 import { Octokit } from "octokit";
 import Cloudflare from "cloudflare";
+import google from "@google-analytics/admin";
+import googleAnalytics from "../svelte/google-analytics.js";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
@@ -39,6 +41,11 @@ if (!cloudflareAccountId) {
   throw new Error("CLOUDFLARE_ACCOUNT_ID is required");
 }
 
+const googleAnalyticsAccountId = process.env.GOOGLE_ANALYTICS_ACCOUNT_ID;
+if (!googleAnalyticsAccountId) {
+  throw new Error("GOOGLE_ANALYTICS_ACCOUNT_ID is required");
+}
+
 const buildRobloxSite = inngest.createFunction(
   {
     id: "build-roblox-site",
@@ -61,7 +68,7 @@ const buildRobloxSite = inngest.createFunction(
           prettier: officialAddons.prettier,
           eslint: officialAddons.eslint,
           sveltekitAdapter: officialAddons.sveltekitAdapter,
-          addon,
+          builder: builder,
         },
         options: {
           sveltekitAdapter: { adapter: "static" },
@@ -325,4 +332,95 @@ const deployRobloxSite = inngest.createFunction(
   },
 );
 
-export const functions = [buildRobloxSite, deployRobloxSite];
+const integrateGoogleAnalytics = inngest.createFunction(
+  {
+    id: "integrate-google-analytics",
+    triggers: [{ event: "cloudflare/worker.deployed" }],
+  },
+  async ({ event, step }) => {
+    const client = new google.AnalyticsAdminServiceClient();
+
+    const property = await step.run("create-property", async () => {
+      const parent = `accounts/${googleAnalyticsAccountId}`;
+      const [property] = await client.createProperty({
+        property: {
+          parent,
+          displayName: event.data.projectName,
+          industryCategory: "OTHER",
+          timeZone: "America/Los_Angeles",
+          currencyCode: "USD",
+        },
+      });
+      return property;
+    });
+
+    const dataStream = await step.run("create-data-stream", async () => {
+      const [dataStream] = await client.createDataStream({
+        parent: property.name,
+        dataStream: {
+          type: "WEB_DATA_STREAM",
+          displayName: event.data.projectName,
+          webStreamData: {
+            defaultUri: `https://${event.data.zone.name}`,
+          },
+        },
+      });
+      return dataStream;
+    });
+
+    const measurementId = dataStream.webStreamData?.measurementId;
+    if (!measurementId) {
+      throw new Error("measurementId not found");
+    }
+
+    const workingDirectory = path.join("/projects", event.data.projectName);
+
+    await step.run("install-google-tag", async () => {
+      return await add({
+        cwd: workingDirectory,
+        addons: { googleAnalytics },
+        options: { "google-analytics": { measurementId: measurementId } },
+      });
+    });
+
+    const repo = await openRepository(workingDirectory);
+
+    await step.run("git-commit", async () => {
+      const index = repo.index();
+      index.addAll(["*"]);
+      index.write();
+
+      const tree = repo.getTree(index.writeTree());
+      const signature = {
+        name: gitUserName,
+        email: gitUserEmail,
+      };
+      return repo.commit(tree, "Integrate Google Analytics", {
+        updateRef: "HEAD",
+        author: signature,
+        committer: signature,
+        parents: [repo.head().target()!],
+      });
+    });
+
+    await step.run("git-push-to-github", async () => {
+      const origin = repo.findRemote("origin");
+      if (!origin) {
+        throw new Error("origin not found");
+      }
+      await origin.push(["HEAD:refs/heads/main"], {
+        credential: {
+          type: "Plain",
+          username: githubUsername,
+          password: githubToken,
+        },
+      });
+    });
+  },
+);
+
+export const functions = [
+  buildRobloxSite,
+  deployRobloxSite,
+  integrateGoogleAnalytics,
+];

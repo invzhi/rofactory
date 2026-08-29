@@ -1,9 +1,12 @@
 package inngest
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 
 	"github.com/cloudflare/cloudflare-go/v7"
@@ -11,6 +14,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/zones"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
+	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/namecheap/go-spaceship-sdk/client"
 
 	"github.com/invzhi/rofactory/radar/internal/spaceship"
@@ -143,7 +147,30 @@ type CloudflareWorkerDeployed struct {
 }
 
 func (e *Executor) UpdateRobloxWatchedGameToDeployed(ctx context.Context, input inngestgo.Input[CloudflareWorkerDeployed]) (any, error) {
-	return step.Run(ctx, "update-watched-game-to-deployed", func(ctx context.Context) (any, error) {
+	_, err := step.Run(ctx, "update-watched-game-to-deployed", func(ctx context.Context) (any, error) {
 		return e.Queries.UpdateRobloxWatchedGameToDeployed(ctx, input.Event.Data.Snapshot.UniverseID)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return step.Run(ctx, "send-to-mattermost", func(ctx context.Context) (any, error) {
+		text := fmt.Sprintf("Cloudflare Worker is deployed for %s: %s", input.Event.Data.Snapshot.Name, input.Event.Data.Zone.Name)
+
+		body, err := json.Marshal(model.IncomingWebhookRequest{
+			ChannelName: "roblox-builder",
+			Text:        text,
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		resp, err := http.Post(e.Conf.MattermostWebhookURL, "application/json", bytes.NewReader(body))
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+
+		return io.ReadAll(resp.Body)
 	})
 }

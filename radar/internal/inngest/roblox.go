@@ -354,7 +354,7 @@ func (e *Executor) addRobloxWatchedGamesFromRecommendations(ctx context.Context)
 		universeIDs := lo.FilterMap(watchedGames, func(watchedGame sqlc.RobloxWatchedGame, _ int) (int64, bool) {
 			return watchedGame.UniverseID, !watchedGame.Disabled
 		})
-		return lo.Samples(universeIDs, 100), nil
+		return lo.Samples(universeIDs, 500), nil
 	})
 	if err != nil {
 		return nil, err

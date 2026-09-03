@@ -121,6 +121,7 @@ const buildRobloxSite = inngest.createFunction(
         Build a site for Roblox game.
         Roblox game url: https://www.roblox.com${event.data.snapshot.canonical_url_path}
         Domain name: ${event.data.zone.name}
+        Make sure the format and lint scripts are passed.
       `);
       return {
         threadId: thread.id,

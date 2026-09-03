@@ -42,7 +42,7 @@ export default defineAddon({
           },
         },
         null,
-        2,
+        "\t",
       );
     });
   },

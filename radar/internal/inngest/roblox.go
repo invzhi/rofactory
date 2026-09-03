@@ -362,8 +362,13 @@ func (e *Executor) sendAddedWatchedGameToMattermost(ctx context.Context, games [
 		text.WriteString("| :--- | ------: | :---- | :------ |\n")
 
 		for _, game := range games {
+			// Skip games that is still in growing stage.
+			if game.Playing > 1000 {
+				continue
+			}
+
 			fmt.Fprintf(&text, "| %s | %d | %s/%s/%s | %s |\n",
-				game.Name,
+				strings.ReplaceAll(game.Name, "|", `\|`),
 				game.Playing,
 				game.Genre, game.GenreL1, game.GenreL2,
 				game.Created.Format(time.RFC3339),
@@ -786,7 +791,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 
 		for _, game := range games {
 			fmt.Fprintf(&text, "| %s | %d | %s/%s/%s | %s | %.2f%% | %.2f%% | %.2f%% | %.2f%% |\n",
-				game.Snapshot.Name,
+				strings.ReplaceAll(game.Snapshot.Name, "|", `\|`),
 				game.Snapshot.Playing,
 				game.Snapshot.Genre, game.Snapshot.GenreL1, game.Snapshot.GenreL2,
 				game.Snapshot.CreatedAt.Format(time.RFC3339),

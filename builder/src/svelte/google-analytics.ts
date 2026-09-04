@@ -46,7 +46,9 @@ ${nestedIndent}<!-- Google Analytics -->
 ${nestedIndent}<script async src="https://www.googletagmanager.com/gtag/js?id=${encodedMeasurementId}"></script>
 ${nestedIndent}<script>
 ${nestedIndent}\twindow.dataLayer = window.dataLayer || [];
-${nestedIndent}\tfunction gtag(){dataLayer.push(arguments);}
+${nestedIndent}\tfunction gtag(){
+${nestedIndent}\t\tdataLayer.push(arguments);
+${nestedIndent}\t}
 ${nestedIndent}\tgtag('js', new Date());
 
 ${nestedIndent}\tgtag('config', '${measurementId}');

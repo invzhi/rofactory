@@ -83,7 +83,10 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	}
 
 	attachments := lo.Map(games, func(game sqlc.RobloxWatchedGameSnapshot, _ int) *model.MessageAttachment {
-		updatedAts, err := h.Queries.GetRobloxWatchedGameUpdateHistory(r.Context(), game.UniverseID)
+		updatedAts, err := h.Queries.GetRobloxWatchedGameUpdateHistory(r.Context(), sqlc.GetRobloxWatchedGameUpdateHistoryParams{
+			UniverseID: game.UniverseID,
+			Limit:      10,
+		})
 		if err != nil {
 			h.Logger.Error().Err(err).Msg("cannot find roblox watched game update history")
 		}

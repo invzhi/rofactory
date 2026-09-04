@@ -819,10 +819,16 @@ SELECT DISTINCT updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE universe_id = ?
 ORDER BY id DESC
+LIMIT ?
 `
 
-func (q *Queries) GetRobloxWatchedGameUpdateHistory(ctx context.Context, universeID int64) ([]time.Time, error) {
-	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGameUpdateHistory, universeID)
+type GetRobloxWatchedGameUpdateHistoryParams struct {
+	UniverseID int64 `json:"universe_id"`
+	Limit      int64 `json:"limit"`
+}
+
+func (q *Queries) GetRobloxWatchedGameUpdateHistory(ctx context.Context, arg GetRobloxWatchedGameUpdateHistoryParams) ([]time.Time, error) {
+	rows, err := q.db.QueryContext(ctx, getRobloxWatchedGameUpdateHistory, arg.UniverseID, arg.Limit)
 	if err != nil {
 		return nil, err
 	}

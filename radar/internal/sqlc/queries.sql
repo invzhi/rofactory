@@ -199,7 +199,8 @@ WHERE run_id = (
 SELECT DISTINCT updated_at
 FROM "roblox_watched_game_snapshot"
 WHERE universe_id = ?
-ORDER BY id DESC;
+ORDER BY id DESC
+LIMIT ?;
 
 -- name: UpdateRobloxWatchedGameToDeployed :execrows
 UPDATE "roblox_watched_game"

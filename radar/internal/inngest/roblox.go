@@ -350,6 +350,11 @@ type AddedWatchedGame struct {
 }
 
 func (e *Executor) sendAddedWatchedGameToMattermost(ctx context.Context, games []AddedWatchedGame) (any, error) {
+	// Skip games that is still in growing stage.
+	games = lo.Filter(games, func(game AddedWatchedGame, _ int) bool {
+		return game.Playing >= 1000
+	})
+
 	if len(games) == 0 {
 		return nil, nil
 	}
@@ -362,11 +367,6 @@ func (e *Executor) sendAddedWatchedGameToMattermost(ctx context.Context, games [
 		text.WriteString("| :--- | ------: | :---- | :------ |\n")
 
 		for _, game := range games {
-			// Skip games that is still in growing stage.
-			if game.Playing > 1000 {
-				continue
-			}
-
 			fmt.Fprintf(&text, "| %s | %d | %s/%s/%s | %s |\n",
 				strings.ReplaceAll(game.Name, "|", `\|`),
 				game.Playing,

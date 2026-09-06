@@ -2,6 +2,7 @@ services:
   radar:
     image: invzhi/radar
     build: radar
+    user: 1000:1000
     ports:
       - 8000:8000
     environment:
@@ -20,9 +21,6 @@ services:
   builder:
     image: invzhi/builder
     build: builder
-    user: 1000:1000
-    ports:
-      - 3010:3010
     environment:
       INNGEST_DEV: 1
       INNGEST_BASE_URL: http://inngest:8288
@@ -50,7 +48,7 @@ services:
       - radar
       - builder
     environment:
-      INNGEST_SDK_URL: http://radar:3000/api/inngest,http://buider:3000/api/inngest
+      INNGEST_SDK_URL: http://radar:3000/api/inngest,http://buider:3010/api/inngest
     volumes:
       - ./.inngest:/.inngest
   rill:

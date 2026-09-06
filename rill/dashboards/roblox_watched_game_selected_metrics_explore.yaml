@@ -3,7 +3,7 @@
 
 type: explore
 
-display_name: "roblox_watched_game_selected_metrics dashboard"
+display_name: "Roblox Selected Games"
 metrics_view: roblox_watched_game_selected_metrics
 
 dimensions: '*'

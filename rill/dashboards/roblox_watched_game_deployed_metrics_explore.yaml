@@ -1,0 +1,10 @@
+# Explore YAML
+# Reference documentation: https://docs.rilldata.com/reference/project-files/explore-dashboards
+
+type: explore
+
+display_name: "Roblox Deployed Games"
+metrics_view: roblox_watched_game_deployed_metrics
+
+dimensions: '*'
+measures: '*'

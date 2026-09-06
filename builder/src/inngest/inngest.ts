@@ -11,6 +11,8 @@ import googleAnalytics from "../svelte/google-analytics.js";
 
 export const inngest = new Inngest({ id: "rofactory-builder" });
 
+const defaultBranch = "main";
+
 const codexApiKey = process.env.CODEX_API_KEY;
 if (!codexApiKey) {
   throw new Error("CODEX_API_KEY is required");
@@ -165,7 +167,7 @@ const buildRobloxSite = inngest.createFunction(
       if (!origin) {
         origin = repo.createRemote("origin", response.data.clone_url);
       }
-      await origin.push(["HEAD:refs/heads/main"], {
+      await origin.push([`HEAD:refs/heads/${defaultBranch}`], {
         credential: {
           type: "Plain",
           username: githubUsername,
@@ -267,7 +269,7 @@ const deployRobloxSite = inngest.createFunction(
             `/accounts/${cloudflareAccountId}/builds/triggers`,
             {
               body: {
-                branch_includes: ["main"],
+                branch_includes: [defaultBranch],
                 build_command: "pnpm run build",
                 build_token_uuid: buildTokenCreateResponse.build_token_uuid,
                 deploy_command: "pnpx wrangler deploy",
@@ -308,7 +310,7 @@ const deployRobloxSite = inngest.createFunction(
           `/accounts/${cloudflareAccountId}/builds/triggers/${triggerCreateReponse.trigger_uuid}/builds`,
           {
             body: {
-              branch: "main",
+              branch: defaultBranch,
             },
           },
         )
@@ -410,7 +412,7 @@ const integrateGoogleAnalytics = inngest.createFunction(
       if (!origin) {
         throw new Error("origin not found");
       }
-      await origin.push(["HEAD:refs/heads/main"], {
+      await origin.push([`HEAD:refs/heads/${defaultBranch}`], {
         credential: {
           type: "Plain",
           username: githubUsername,

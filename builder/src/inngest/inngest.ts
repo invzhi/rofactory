@@ -171,6 +171,7 @@ const buildRobloxSite = inngest.createFunction(
           username: githubUsername,
           password: githubToken,
         },
+        proxy: { url: process.env.GIT_PUSH_PROXY },
       });
     });
 
@@ -415,6 +416,7 @@ const integrateGoogleAnalytics = inngest.createFunction(
           username: githubUsername,
           password: githubToken,
         },
+        proxy: { url: process.env.GIT_PUSH_PROXY },
       });
     });
   },

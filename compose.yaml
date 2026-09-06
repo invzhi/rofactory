@@ -9,7 +9,7 @@ services:
       INNGEST_DEV: 1
       INNGEST_BASE_URL: http://inngest:8288
       DATABASE_URL: /.radar/db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate&_time_format=sqlite&_timezone=UTC
-      ROBLOX_PROXY: http://127.0.0.1:7890
+      ROBLOX_PROXY: http://host.docker.internal:7890
       SPACESHIP_API_KEY:
       SPACESHIP_API_SECRET:
       SPACESHIP_CONTACT_ID:
@@ -25,14 +25,15 @@ services:
       INNGEST_DEV: 1
       INNGEST_BASE_URL: http://inngest:8288
       CODEX_API_KEY:
-      CODEX_HTTPS_PROXY: http://127.0.0.1:7890
+      CODEX_HTTPS_PROXY: http://host.docker.internal:7890
       GIT_USER_NAME: Tianzhi Jin
       GIT_USER_EMAIL: invzhi@protonmail.com
+      GIT_PUSH_PROXY: http://host.docker.internal:7890
       GITHUB_USERNAME: invzhi
       GITHUB_TOKEN: # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
       CLOUDFLARE_ACCOUNT_ID: # https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/
       CLOUDFLARE_API_TOKEN: # https://developers.cloudflare.com/fundamentals/api/get-started/create-token/
-      grpc_proxy: http://127.0.0.1:7890
+      grpc_proxy: http://host.docker.internal:7890
       GOOGLE_APPLICATION_CREDENTIALS: rofactory.json # https://github.com/googleanalytics/nodejs-docs-samples/tree/main/google-analytics-admin
       GOOGLE_ANALYTICS_ACCOUNT_ID:
     volumes:

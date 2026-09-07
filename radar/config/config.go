@@ -19,7 +19,7 @@ type Config struct {
 	Debug                bool   `conf:"default:false,env:DEBUG"`
 	Address              string `conf:"default::8000,env:ADDRESS"`
 	InngestAddress       string `conf:"default::3000,env:INNGEST_ADDRESS"`
-	DatabaseURL          string `conf:"default:db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate&_time_format=sqlite&_timezone=UTC,env:DATABASE_URL"`
+	DatabaseURL          string `conf:"default:db.sqlite3?_pragma=journal_mode(WAL)&_txlock=immediate&_pragma=busy_timeout(5000)&_time_format=sqlite&_timezone=UTC,env:DATABASE_URL"`
 	RobloxProxyURL       string `conf:"env:ROBLOX_PROXY"`
 	SpaceshipApiKey      string `conf:"required,env:SPACESHIP_API_KEY"`
 	SpaceshipApiSecret   string `conf:"required,env:SPACESHIP_API_SECRET"`

@@ -27,6 +27,10 @@ func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlP
 	domains := make([]string, 0, 2*len(tlds))
 
 	slug := strings.ToLower(path.Base(canonicalUrlPath))
+	if slug == "unnamed" {
+		return ""
+	}
+
 	dashlessSlug := strings.ReplaceAll(slug, "-", "")
 	for _, tld := range tlds {
 		domains = append(domains, dashlessSlug+tld)
@@ -130,6 +134,11 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 				{
 					Title: "Rating",
 					Value: fmt.Sprintf("%.2f", float64(game.TotalUpVotes)/float64(game.TotalUpVotes+game.TotalDownVotes)*100),
+					Short: true,
+				},
+				{
+					Title: "Favorited",
+					Value: game.FavoritedCount,
 					Short: true,
 				},
 				{

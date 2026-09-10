@@ -1,4 +1,4 @@
-FROM golang:1.25.14 AS build
+FROM golang:1.26.8 AS build
 
 WORKDIR /app
 

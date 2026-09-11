@@ -57,6 +57,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     universe_id,
     name,
     playing,
+    visits,
     total_up_votes,
     total_down_votes,
     favorited_count,
@@ -68,6 +69,7 @@ INSERT INTO "roblox_watched_game_snapshot" (
     updated_at
 )
 VALUES (
+    ?,
     ?,
     ?,
     ?,

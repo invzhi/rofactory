@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS "roblox_watched_game_snapshot" (
     universe_id        BIGINT NOT NULL,
     name               TEXT   NOT NULL,
     playing            BIGINT NOT NULL,
+    visits             BIGINT NOT NULL,
     total_up_votes     BIGINT NOT NULL,
     total_down_votes   BIGINT NOT NULL,
     favorited_count    BIGINT NOT NULL,

@@ -55,7 +55,7 @@ type Game struct {
 	// IsGenreEnforced           bool          `json:"isGenreEnforced"`
 	// CopyingAllowed            bool          `json:"copyingAllowed"`
 	Playing int64 `json:"playing"`
-	// Visits                    int64         `json:"visits"`
+	Visits  int64 `json:"visits"`
 	// MaxPlayers                int           `json:"maxPlayers"`
 	Created time.Time `json:"created"`
 	Updated time.Time `json:"updated"`

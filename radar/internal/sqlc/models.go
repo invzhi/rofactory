@@ -58,6 +58,7 @@ type RobloxWatchedGameSnapshot struct {
 	UniverseID       int64     `json:"universe_id"`
 	Name             string    `json:"name"`
 	Playing          int64     `json:"playing"`
+	Visits           int64     `json:"visits"`
 	TotalUpVotes     int64     `json:"total_up_votes"`
 	TotalDownVotes   int64     `json:"total_down_votes"`
 	FavoritedCount   int64     `json:"favorited_count"`

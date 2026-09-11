@@ -192,10 +192,8 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 	return nil, nil
 }
 
-func isCandidateGame(createdAt time.Time, genre, genreL1, genreL2 string) bool {
-	return createdAt.After(time.Now().AddDate(0, -6, 0)) &&
-		(lo.Contains([]string{"Fighting", "RPG"}, genre) || lo.Contains([]string{"Simulation", "Strategy", "RPG"}, genreL1)) &&
-		!lo.Contains([]string{"Incremental Simulator"}, genreL2)
+func isCandidateGame(createdAt time.Time, _, _, _ string) bool {
+	return createdAt.After(time.Now().AddDate(0, -6, 0))
 }
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {

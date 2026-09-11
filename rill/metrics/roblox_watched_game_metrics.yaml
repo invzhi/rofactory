@@ -25,6 +25,10 @@ measures:
     display_name: Playing
     expression: AVG(playing)
     format_preset: humanize
+  - name: visited
+    display_name: Visited
+    expression: SUM(visited)
+    format_preset: humanize
   - name: favorited
     display_name: Favorited
     expression: SUM(favorited)

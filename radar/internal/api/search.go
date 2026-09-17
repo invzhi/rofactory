@@ -31,6 +31,7 @@ func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlP
 		return ""
 	}
 
+	slug = strings.TrimPrefix(slug, "1-")
 	dashlessSlug := strings.ReplaceAll(slug, "-", "")
 	for _, tld := range tlds {
 		domains = append(domains, dashlessSlug+tld)

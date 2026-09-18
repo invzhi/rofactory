@@ -27,6 +27,8 @@ import (
 	"github.com/invzhi/rofactory/radar/internal/sqlc"
 )
 
+const growingThreshold = 2000
+
 type Executor struct{ *config.AppContext }
 
 func (e *Executor) collectRobloxChartsSortGames(ctx context.Context, runID sqlc.ID, sort roblox.Sort) error {
@@ -351,7 +353,7 @@ type AddedWatchedGame struct {
 func (e *Executor) sendAddedWatchedGameToMattermost(ctx context.Context, games []AddedWatchedGame) (any, error) {
 	// Skip games that is still in growing stage.
 	games = lo.Filter(games, func(game AddedWatchedGame, _ int) bool {
-		return game.Playing >= 1000
+		return game.Playing >= growingThreshold
 	})
 
 	if len(games) == 0 {
@@ -720,7 +722,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		}
 		for _, snapshot := range snapshots {
 			// Skip games that is still in growing stage.
-			if snapshot.Playing < 1000 {
+			if snapshot.Playing < growingThreshold {
 				continue
 			}
 

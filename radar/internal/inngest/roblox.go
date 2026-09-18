@@ -192,8 +192,9 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 	return nil, nil
 }
 
-func isCandidateGame(createdAt time.Time, _, _, _ string) bool {
-	return createdAt.After(time.Now().AddDate(0, -6, 0))
+func isCandidateGame(name string, createdAt time.Time) bool {
+	return createdAt.After(time.Now().AddDate(0, -6, 0)) &&
+		!strings.HasSuffix(name, "ADMIN PANEL")
 }
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {
@@ -242,7 +243,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 	if len(e.Conf.MattermostWebhookURL) > 0 {
 		for _, game := range games {
-			if !isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2) {
+			if !isCandidateGame(game.Name, game.CreatedAt) {
 				continue
 			}
 
@@ -447,7 +448,7 @@ func (e *Executor) addRobloxWatchedGamesFromRecommendations(ctx context.Context)
 			added := make([]AddedWatchedGame, 0)
 
 			for _, game := range resp.Games {
-				if !isCandidateGame(game.Created, game.Genre, game.GenreL1, game.GenreL2) {
+				if !isCandidateGame(game.Name, game.Created) {
 					continue
 				}
 
@@ -491,7 +492,7 @@ func (e *Executor) AddRobloxWatchedGames(ctx context.Context, input inngestgo.In
 		}
 
 		return lo.Filter(games, func(game sqlc.RobloxChartsGame, _ int) bool {
-			return isCandidateGame(game.CreatedAt, game.Genre, game.GenreL1, game.GenreL2)
+			return isCandidateGame(game.Name, game.CreatedAt)
 		}), nil
 	})
 	if err != nil {
@@ -629,7 +630,7 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 		_, err = step.Run(ctx, "disable-watched-games", func(ctx context.Context) (int64, error) {
 			availableUniverseIDs := mapset.NewSet[int64]()
 			for _, game := range gamesResp.Games {
-				if game.ID != 0 && isCandidateGame(game.Created, game.Genre, game.GenreL1, game.GenreL2) {
+				if game.ID != 0 && isCandidateGame(game.Name, game.Created) {
 					availableUniverseIDs.Add(game.ID)
 				}
 			}

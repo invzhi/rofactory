@@ -196,7 +196,8 @@ func (e *Executor) CollectRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 func isCandidateGame(name string, createdAt time.Time) bool {
 	return createdAt.After(time.Now().AddDate(0, -6, 0)) &&
-		!strings.HasSuffix(name, "ADMIN PANEL")
+		!strings.Contains(name, "ADMIN PANEL") &&
+		!strings.Contains(name, "MODDED")
 }
 
 func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Input[RobloxChartsRunCompleted]) (any, error) {

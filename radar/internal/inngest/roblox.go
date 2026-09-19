@@ -246,7 +246,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 
 	if len(e.Conf.MattermostWebhookURL) > 0 {
 		for _, game := range games {
-			if !isCandidateGame(game.Name, game.CreatedAt) {
+			if !isCandidateGame(game.Name, game.CreatedAt) || game.Playing < growingThreshold {
 				continue
 			}
 

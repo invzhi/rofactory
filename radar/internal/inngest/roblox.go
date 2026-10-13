@@ -683,7 +683,8 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		return nil, inngestgo.NoRetryError(err)
 	}
 
-	snapshotsOfLastDay, err := step.Run(ctx, "find-snapshots-of-last-day", func(ctx context.Context) ([]sqlc.RobloxWatchedGameSnapshot, error) {
+	games, err := step.Run(ctx, "get-momentum-games", func(ctx context.Context) ([]RobloxMomentumGame, error) {
+		// Fetch snapshots of last day.
 		eventIDOfLastDay := eventID.Add(-24 * time.Hour)
 		runOfLastDay, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastDay.Format(time.RFC3339))
 		if err != nil {
@@ -692,29 +693,28 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 			}
 			return nil, err
 		}
-		return e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastDay.ID)
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	snapshotsOfLastWeek, err := step.Run(ctx, "find-snapshots-of-last-week", func(ctx context.Context) ([]sqlc.RobloxWatchedGameSnapshot, error) {
-		eventIDOfLastWeek := eventID.Add(-7 * 24 * time.Hour)
-		runOfLastWeek, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastWeek.Format(time.RFC3339))
+		snapshotsOfLastDay, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastDay.ID)
 		if err != nil {
-			// Ignore error if snapshots of last week cannot be found.
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, nil
-			}
 			return nil, err
 		}
-		return e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastWeek.ID)
-	})
-	if err != nil {
-		return nil, err
-	}
 
-	games, err := step.Run(ctx, "get-momentum-games", func(ctx context.Context) ([]RobloxMomentumGame, error) {
+		// Fetch snapshots of last week.
+		var snapshotsOfLastWeek []sqlc.RobloxWatchedGameSnapshot
+		eventIDOfLastWeek := eventID.Add(-7 * 24 * time.Hour)
+		runOfLastWeek, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastWeek.Format(time.RFC3339))
+		switch {
+		case err == nil:
+			snapshotsOfLastWeek, err = e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, runOfLastWeek.ID)
+			if err != nil {
+				return nil, err
+			}
+		case errors.Is(err, sql.ErrNoRows):
+			// Pass.
+		default:
+			return nil, err
+		}
+
+		// Calculate momentum games.
 		games := make([]RobloxMomentumGame, 0)
 
 		snapshots, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, input.Event.Data.Run.ID)

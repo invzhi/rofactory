@@ -2,9 +2,11 @@ FROM golang:1.26.9 AS build
 
 WORKDIR /app
 
+ENV GOPROXY=https://goproxy.cn,direct
+
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod \
-	GOPROXY=https://goproxy.cn,direct go mod download
+	go mod download
 
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod \

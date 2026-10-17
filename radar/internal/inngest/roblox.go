@@ -748,6 +748,10 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 			dayOverDay := float64(snapshot.Playing)/float64(snapshotOfLastDay.Playing) - 1
 			ratingOfDay := float64(snapshot.TotalUpVotes-snapshotOfLastDay.TotalUpVotes) / float64(votesOfDay)
 
+			if ratingOfDay < 0.8 {
+				continue
+			}
+
 			// Use day over day if week over week data is unavailable.
 			weekOverWeek := dayOverDay
 			ratingOfWeek := ratingOfDay

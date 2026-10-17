@@ -629,23 +629,28 @@ func (e *Executor) CollectRobloxWatchedGamesSnapshot(ctx context.Context, input 
 		if err != nil {
 			return nil, err
 		}
+	}
 
-		_, err = step.Run(ctx, "disable-watched-games", func(ctx context.Context) (int64, error) {
-			availableUniverseIDs := mapset.NewSet[int64]()
-			for _, game := range gamesResp.Games {
-				if game.ID != 0 && isCandidateGame(game.Name, game.Created) {
-					availableUniverseIDs.Add(game.ID)
-				}
-			}
-			disableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
-			if disableUniverseIDs.IsEmpty() {
-				return 0, nil
-			}
-			return e.Queries.DisableRobloxWatchedGame(ctx, disableUniverseIDs.ToSlice())
-		})
+	_, err = step.Run(ctx, "disable-watched-games", func(ctx context.Context) (int64, error) {
+		snapshots, err := e.Queries.GetRobloxWatchedGameSnapshotsInRun(ctx, run.ID)
 		if err != nil {
-			return nil, err
+			return 0, err
 		}
+
+		availableUniverseIDs := mapset.NewSet[int64]()
+		for _, snapshot := range snapshots {
+			if isCandidateGame(snapshot.Name, snapshot.CreatedAt) {
+				availableUniverseIDs.Add(snapshot.UniverseID)
+			}
+		}
+		disableUniverseIDs := mapset.NewSet(universeIDs...).Difference(availableUniverseIDs)
+		if disableUniverseIDs.IsEmpty() {
+			return 0, nil
+		}
+		return e.Queries.DisableRobloxWatchedGame(ctx, disableUniverseIDs.ToSlice())
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	run, err = step.Run(ctx, "mark-run-completed", func(ctx context.Context) (sqlc.RobloxWatchedRun, error) {

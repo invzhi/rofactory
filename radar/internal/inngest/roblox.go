@@ -732,6 +732,13 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 				continue
 			}
 
+			// Skip games that are low value genre.
+			if strings.Contains(snapshot.GenreL1, "Obby") ||
+				strings.Contains(snapshot.GenreL2, "Tycoon") ||
+				strings.Contains(snapshot.GenreL2, "Incremental") {
+				continue
+			}
+
 			snapshotOfLastDay, ok := lo.Find(snapshotsOfLastDay, func(snapshotOfLastDay sqlc.RobloxWatchedGameSnapshot) bool {
 				return snapshotOfLastDay.UniverseID == snapshot.UniverseID
 			})

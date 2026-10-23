@@ -41,7 +41,7 @@ services:
       - ./projects:/projects
       - ./rofactory.json:/app/rofactory.json
   inngest:
-    image: inngest/inngest:v1.38.1
+    image: inngest/inngest:v1.48.0
     command: inngest dev --no-discovery --persist
     ports:
       - 8288:8288
@@ -53,7 +53,7 @@ services:
     volumes:
       - ./.inngest:/.inngest
   rill:
-    image: rilldata/rill:v0.89.1
+    image: rilldata/rill:v0.90.7
     user: 1000:1000
     command: start /rill
     ports:

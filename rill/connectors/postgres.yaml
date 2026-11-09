@@ -1,0 +1,11 @@
+# Connector YAML
+# Reference documentation: https://docs.rilldata.com/developers/build/connectors/data-source/postgres
+
+type: connector
+
+driver: postgres
+host: "pgquery.invzhi.heiyu.space"
+port: "5432"
+user: "radar"
+password: "{{ .env.POSTGRES_PASSWORD }}"
+dbname: "radar"

@@ -1,10 +1,10 @@
 -- name: CreateRobloxChartsRun :one
 INSERT INTO "roblox_charts_run" (id, event_id, event_ts, session_id)
-VALUES (?, ?, ?, ?) RETURNING *;
+VALUES ($1, $2, $3, $4) RETURNING *;
 
 -- name: CreateRobloxChartsSort :one
 INSERT INTO "roblox_charts_sort" (id, run_id, sort_id, sort_display_name)
-VALUES (?, ?, ?, ?) RETURNING *;
+VALUES ($1, $2, $3, $4) RETURNING *;
 
 -- name: CreateRobloxChartsGame :one
 INSERT INTO "roblox_charts_game" (
@@ -22,32 +22,34 @@ INSERT INTO "roblox_charts_game" (
     updated_at
 )
 VALUES (
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?
-) RETURNING *;
+    $1,
+    $2,
+    $3,
+    $4,
+    $5,
+    $6,
+    $7,
+    $8,
+    $9,
+    $10,
+    $11,
+    $12
+) ON CONFLICT (run_id, universe_id) DO UPDATE
+SET universe_id = EXCLUDED.universe_id
+RETURNING *;
 
 -- name: CreateRobloxChartsSortGame :exec
 INSERT INTO "roblox_charts_sort_game" (run_id, sort_id, game_id)
-VALUES (?, ?, ?)
+VALUES ($1, $2, $3)
 ON CONFLICT DO NOTHING;
 
 -- name: CreateRobloxWatchedRun :one
 INSERT INTO "roblox_watched_run" (id, event_id, event_ts)
-VALUES (?, ?, ?) RETURNING *;
+VALUES ($1, $2, $3) RETURNING *;
 
 -- name: CreateRobloxWatchedGame :execrows
 INSERT INTO "roblox_watched_game" (id, universe_id)
-VALUES (?, ?)
+VALUES ($1, $2)
 ON CONFLICT DO NOTHING;
 
 -- name: CreateRobloxWatchedGameSnapshot :one
@@ -69,57 +71,57 @@ INSERT INTO "roblox_watched_game_snapshot" (
     updated_at
 )
 VALUES (
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?,
-    ?
+    $1,
+    $2,
+    $3,
+    $4,
+    $5,
+    $6,
+    $7,
+    $8,
+    $9,
+    $10,
+    $11,
+    $12,
+    $13,
+    $14,
+    $15
 ) RETURNING *;
 
 -- name: GetRobloxChartsGame :one
 SELECT *
 FROM "roblox_charts_game"
-WHERE run_id = ? AND universe_id = ?;
+WHERE run_id = $1 AND universe_id = $2;
 
 -- name: GetRobloxChartsGamesInRun :many
 SELECT *
 FROM "roblox_charts_game"
-WHERE run_id = ?;
+WHERE run_id = $1;
 
 -- name: GetRobloxChartsGames :many
 SELECT *
 FROM "roblox_charts_game"
-WHERE run_id = ? AND universe_id IN (sqlc.slice(universe_ids));
+WHERE run_id = $1 AND universe_id = ANY(sqlc.slice(universe_ids));
 
 -- name: GetRobloxChartsRun :one
 SELECT *
 FROM "roblox_charts_run"
-WHERE id = ?;
+WHERE id = $1;
 
 -- name: CompleteRobloxChartsSort :exec
 UPDATE "roblox_charts_sort"
 SET completed = true
-WHERE id = ?;
+WHERE id = $1;
 
 -- name: GetRobloxChartsSorts :many
 SELECT *
 FROM "roblox_charts_sort"
-WHERE run_id = ?;
+WHERE run_id = $1;
 
 -- name: CompleteRobloxChartsRun :execrows
 UPDATE "roblox_charts_run"
 SET completed = true
-WHERE id = ? AND completed = false;
+WHERE id = $1 AND completed = false;
 
 -- name: GetRecentRobloxChartsRuns :many
 SELECT *
@@ -130,25 +132,25 @@ ORDER BY id DESC;
 -- name: GetRobloxChartsGameUniverseIDsInRuns :many
 SELECT DISTINCT universe_id
 FROM "roblox_charts_game"
-WHERE run_id IN (sqlc.slice(run_ids));
+WHERE run_id = ANY(sqlc.slice(run_ids));
 
 -- name: GetRobloxChartsGameSorts :many
 SELECT roblox_charts_sort.*
 FROM "roblox_charts_sort_game"
 JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
-WHERE roblox_charts_sort_game.run_id = ? AND roblox_charts_sort_game.game_id = ?;
+WHERE roblox_charts_sort_game.run_id = $1 AND roblox_charts_sort_game.game_id = $2;
 
 -- name: GetRobloxChartsGameSortDisplayNames :many
 SELECT DISTINCT roblox_charts_sort.sort_display_name
 FROM "roblox_charts_sort_game"
 JOIN "roblox_charts_sort" ON roblox_charts_sort_game.sort_id = roblox_charts_sort.id
 JOIN "roblox_charts_game" ON roblox_charts_sort_game.game_id = roblox_charts_game.id
-WHERE roblox_charts_game.universe_id = ?;
+WHERE roblox_charts_game.universe_id = $1;
 
 -- name: DisableRobloxWatchedGame :execrows
 UPDATE "roblox_watched_game"
 SET disabled = true
-WHERE universe_id IN (sqlc.slice(universe_ids));
+WHERE universe_id = ANY(sqlc.slice(universe_ids));
 
 -- name: GetRobloxWatchedGames :many
 SELECT *
@@ -164,18 +166,18 @@ ORDER BY id ASC;
 -- name: CompleteRobloxWatchedRun :one
 UPDATE "roblox_watched_run"
 SET completed = true
-WHERE id = ?
+WHERE id = $1
 RETURNING *;
 
 -- name: GetRobloxWatchedRun :one
 SELECT *
 FROM "roblox_watched_run"
-WHERE event_id = ?;
+WHERE event_id = $1;
 
 -- name: GetRobloxWatchedGameSnapshotsInRun :many
 SELECT *
 FROM "roblox_watched_game_snapshot"
-WHERE run_id = ?;
+WHERE run_id = $1;
 
 -- name: GetRobloxWatchedGameSnapshotInLatestRun :one
 SELECT *
@@ -185,7 +187,7 @@ WHERE run_id = (
     FROM "roblox_watched_run"
     WHERE completed = TRUE
     ORDER BY id DESC LIMIT 1
-) AND universe_id = ?;
+) AND universe_id = $1;
 
 -- name: SearchRobloxWatchedGameSnapshotsInLatestRun :many
 SELECT *
@@ -195,16 +197,16 @@ WHERE run_id = (
     FROM "roblox_watched_run"
     WHERE completed = TRUE
     ORDER BY id DESC LIMIT 1
-) AND name LIKE ?;
+) AND name ILIKE $1;
 
 -- name: GetRobloxWatchedGameUpdateHistory :many
 SELECT DISTINCT updated_at
 FROM "roblox_watched_game_snapshot"
-WHERE universe_id = ?
+WHERE universe_id = $1
 ORDER BY id DESC
-LIMIT ?;
+LIMIT $2;
 
 -- name: UpdateRobloxWatchedGameToDeployed :execrows
 UPDATE "roblox_watched_game"
 SET deployed = true
-WHERE universe_id = ?;
+WHERE universe_id = $1;

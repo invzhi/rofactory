@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"cmp"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,6 +18,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
+	"github.com/jackc/pgx/v5"
 	"github.com/mattermost/mattermost/server/public/model"
 	"github.com/samber/lo"
 
@@ -66,7 +66,7 @@ func (e *Executor) collectRobloxChartsSortGames(ctx context.Context, runID sqlc.
 					return nil, inngestgo.NoRetryError(errors.New("cannot find roblox game in sort"))
 				}
 
-				err := e.DoTx(func(q *sqlc.Queries) error {
+				err := e.DoTx(ctx, func(q *sqlc.Queries) error {
 					existedOrCreatedGame, err := q.GetRobloxChartsGame(ctx, sqlc.GetRobloxChartsGameParams{
 						RunID:      runID,
 						UniverseID: sortGame.UniverseID,
@@ -74,7 +74,7 @@ func (e *Executor) collectRobloxChartsSortGames(ctx context.Context, runID sqlc.
 					switch {
 					case err == nil:
 						// Pass.
-					case errors.Is(err, sql.ErrNoRows):
+					case errors.Is(err, pgx.ErrNoRows):
 						existedOrCreatedGame, err = q.CreateRobloxChartsGame(ctx, sqlc.CreateRobloxChartsGameParams{
 							ID:             sqlc.NewID(),
 							RunID:          runID,
@@ -693,7 +693,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		eventIDOfLastDay := eventID.Add(-24 * time.Hour)
 		runOfLastDay, err := e.Queries.GetRobloxWatchedRun(ctx, eventIDOfLastDay.Format(time.RFC3339))
 		if err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
+			if errors.Is(err, pgx.ErrNoRows) {
 				return nil, inngestgo.NoRetryError(err)
 			}
 			return nil, err
@@ -713,7 +713,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 			if err != nil {
 				return nil, err
 			}
-		case errors.Is(err, sql.ErrNoRows):
+		case errors.Is(err, pgx.ErrNoRows):
 			// Pass.
 		default:
 			return nil, err

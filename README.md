@@ -4,9 +4,9 @@
 
 The repository contains three cooperating applications:
 
-- **Radar** — a Go service that collects Roblox chart and game metrics, stores them in SQLite, reports candidates to Mattermost, and starts site builds.
+- **Radar** — a Go service that collects Roblox chart and game metrics, stores them in PostgreSQL, reports candidates to Mattermost, and starts site builds.
 - **Builder** — a TypeScript/Inngest service that generates a SvelteKit site with Codex, pushes it to GitHub, deploys it to Cloudflare Workers, and adds Google Analytics.
-- **Rill** — dashboards over Radar's SQLite data for watched, selected, and deployed games.
+- **Rill** — dashboards over Radar's PostgreSQL data for watched, selected, and deployed games.
 
 > This is automation for a specific infrastructure setup rather than a turnkey public service. Running the complete build pipeline can register a paid domain and create resources in GitHub, Cloudflare, and Google Analytics.
 
@@ -16,7 +16,7 @@ The repository contains three cooperating applications:
 Roblox APIs
     │
     ▼
-Radar ── SQLite ── Rill dashboards
+Radar ── PostgreSQL ── Rill dashboards
   │
   ├── candidate/momentum reports ── Mattermost
   │
@@ -57,7 +57,7 @@ Candidate games are currently limited to games created within the last six month
 │   └── src/
 │       ├── inngest/         # Generate, publish, deploy, and instrument sites
 │       └── svelte/          # Custom Svelte CLI add-ons
-├── radar/                   # Go API, collectors, clients, and SQLite storage
+├── radar/                   # Go API, collectors, clients, and PostgreSQL storage
 │   ├── internal/api/        # Mattermost-compatible command endpoints
 │   ├── internal/inngest/    # Scheduled and event-driven workflows
 │   ├── internal/roblox/     # Roblox API client
@@ -74,7 +74,7 @@ For the Docker setup:
 - Docker with Compose
 - Credentials for Spaceship, Cloudflare, GitHub, Codex, and Google Analytics
 - A Google service-account JSON file with Analytics Admin access
-- A writable directory for generated projects and SQLite data
+- A writable directory for generated projects
 - Optionally, a Mattermost incoming webhook and HTTP slash commands
 
 For native development:
@@ -95,7 +95,7 @@ The checked-in `compose.yaml` is a template. Supply secrets through a private Co
 | `DEBUG` | No | Enables trace/console logging. Default: `false`. |
 | `ADDRESS` | No | Public HTTP command server. Default: `:8000`. |
 | `INNGEST_ADDRESS` | No | Inngest SDK handler address. Default: `:3000`. |
-| `DATABASE_URL` | No | SQLite DSN. Default: `db.sqlite3` with WAL, immediate transactions, and UTC. |
+| `DATABASE_URL` | No | PostgreSQL URL. |
 | `ROBLOX_PROXY` | No | Proxy used for Roblox requests. |
 | `SPACESHIP_API_KEY` | Yes | Spaceship API key. |
 | `SPACESHIP_API_SECRET` | Yes | Spaceship API secret. |
@@ -126,7 +126,7 @@ The builder validates most required values at startup.
 1. Create the local bind-mount paths:
 
    ```bash
-   mkdir -p projects rill/radar .inngest
+   mkdir -p projects .inngest
    ```
 
 2. Place the Google service-account credentials at `./rofactory.json`, or update its builder volume and `GOOGLE_APPLICATION_CREDENTIALS` in `compose.yaml`.
@@ -151,7 +151,7 @@ The builder validates most required values at startup.
    - Inngest Dev Server: <http://localhost:8288>
    - Rill: <http://localhost:9009>
 
-The shared `rill/radar` directory holds `db.sqlite3`; Rill reads it through DuckDB's `sqlite_scan` function. Generated sites are written under `projects/`.
+PostgreSQL stores data in the `postgres-data` Docker volume. Radar uses pgx, and Rill ingests PostgreSQL tables into DuckDB every minute. Generated sites are written under `projects/`. The Compose database credentials are for local development; configure credentials and TLS for a hosted database.
 
 ## Radar HTTP endpoints
 
@@ -191,7 +191,8 @@ The build endpoint currently accepts only `.wiki` domains. It requires the unive
 ```bash
 cd radar
 cp .env.example .env
-# Fill in required values in .env
+# Fill in required values in .env and start PostgreSQL:
+# docker compose -f ../compose.yaml up -d postgres
 make run
 ```
 
@@ -202,7 +203,6 @@ make build                 # compile radar
 make lint                  # tidy modules and run golangci-lint --fix
 make sqlc                  # regenerate SQL query code
 make clean                 # remove the local binary
-go test ./...              # run tests
 ```
 
 Radar serves commands on port `8000` and its Inngest handler on port `3000` by default.
@@ -227,7 +227,7 @@ Builder serves its Inngest handler on port `3010`. Generated projects are rooted
 
 ### Rill
 
-With a Radar database at `rill/radar/db.sqlite3`:
+With PostgreSQL running and Radar migrations applied:
 
 ```bash
 rill start rill
@@ -252,7 +252,7 @@ The custom Svelte add-on enables full prerendering, uses SvelteKit's single-bund
 
 ## Security and operational notes
 
-- Keep API tokens, `.env` files, Google credentials, generated projects, and SQLite data out of version control.
+- Keep API tokens, `.env` files, Google credentials, generated projects, and PostgreSQL data out of version control.
 - Restrict the Radar command endpoints at the network layer; they currently do not authenticate requests themselves.
 - Test with sandbox or low-privilege accounts first. `/build` can purchase a domain and provision billable resources.
 - Inngest steps are retryable, but external creation operations should still be monitored for partially completed resources.

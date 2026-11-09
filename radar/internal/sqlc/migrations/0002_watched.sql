@@ -1,8 +1,8 @@
 -- +goose up
 CREATE TABLE IF NOT EXISTS "roblox_watched_run" (
-    id         BIGINT   NOT NULL PRIMARY KEY,
-    event_id   TEXT     NOT NULL,
-    event_ts   DATETIME NOT NULL
+    id         BIGINT      NOT NULL PRIMARY KEY,
+    event_id   TEXT        NOT NULL,
+    event_ts   TIMESTAMPTZ NOT NULL
 );
 
 DROP INDEX IF EXISTS "roblox_game_idx";

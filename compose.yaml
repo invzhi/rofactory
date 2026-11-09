@@ -62,8 +62,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    environment:
-      POSTGRES_DSN: postgres://radar:radar@postgres:5432/radar?sslmode=disable
     volumes:
       - ./rill:/rill
   postgres:

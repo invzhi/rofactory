@@ -69,11 +69,14 @@ const buildRobloxSite = inngest.createFunction(
         addons: {
           prettier: officialAddons.prettier,
           eslint: officialAddons.eslint,
-          sveltekitAdapter: officialAddons.sveltekitAdapter,
+          sveltekitAdapter: officialAddons["sveltekit-adapter"],
           builder: builder,
         },
         options: {
-          sveltekitAdapter: { adapter: "static" },
+          prettier: {},
+          eslint: {},
+          "sveltekit-adapter": { adapter: "static" },
+          builder: {},
         },
         packageManager: "pnpm",
       });

@@ -1,12 +1,14 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -86,6 +88,11 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "too much games in result")
 		return
 	}
+
+	// Order by playing desc.
+	slices.SortFunc(games, func(a, b sqlc.RobloxWatchedGameSnapshot) int {
+		return cmp.Compare(b.Playing, a.Playing)
+	})
 
 	attachments := lo.Map(games, func(game sqlc.RobloxWatchedGameSnapshot, _ int) *model.MessageAttachment {
 		updatedAts, err := h.Queries.GetRobloxWatchedGameUpdateHistory(r.Context(), sqlc.GetRobloxWatchedGameUpdateHistoryParams{

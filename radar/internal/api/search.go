@@ -24,7 +24,7 @@ import (
 )
 
 func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlPath string) string {
-	tlds := []string{".wiki", ".org", ".com", ".online", ".io"}
+	tlds := []string{".wiki", ".org", ".com"}
 
 	domains := make([]string, 0, 2*len(tlds))
 
@@ -37,7 +37,20 @@ func domainsReport(ctx context.Context, appctx *config.AppContext, canonicalUrlP
 	dashlessSlug := strings.ReplaceAll(slug, "-", "")
 	for _, tld := range tlds {
 		domains = append(domains, dashlessSlug+tld)
+		if !strings.HasSuffix(dashlessSlug, "game") {
+			domains = append(domains, dashlessSlug+"game"+tld)
+		}
+		if !strings.HasSuffix(dashlessSlug, "wiki") {
+			domains = append(domains, dashlessSlug+"wiki"+tld)
+		}
+
 		domains = append(domains, slug+tld)
+		if !strings.HasSuffix(slug, "-game") {
+			domains = append(domains, slug+"-game"+tld)
+		}
+		if !strings.HasSuffix(slug, "-wiki") {
+			domains = append(domains, slug+"-wiki"+tld)
+		}
 	}
 
 	var text strings.Builder

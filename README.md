@@ -1,5 +1,6 @@
 # rofactory
 
+ 
 `rofactory` discovers promising Roblox games, tracks their growth, and turns selected games into deployed SvelteKit websites.
 
 The repository contains three cooperating applications:

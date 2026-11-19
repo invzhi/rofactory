@@ -111,6 +111,8 @@ The checked-in `compose.yaml` is a template. Supply secrets through a private Co
 | Variable | Purpose |
 | --- | --- |
 | `CODEX_API_KEY` | Runs the site-generation agent. |
+| `CODEX_BASE_URL` | Optional base URL for Codex. |
+| `CODEX_MODEL` | Model for Codex. |
 | `CODEX_HTTPS_PROXY` | Optional HTTPS proxy for Codex. |
 | `GIT_USER_NAME`, `GIT_USER_EMAIL` | Author and committer for generated repositories. |
 | `GIT_PUSH_PROXY` | Optional proxy for Git pushes. |

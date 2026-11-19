@@ -18,6 +18,11 @@ if (!codexApiKey) {
   throw new Error("CODEX_API_KEY is required");
 }
 
+const codexModel = process.env.CODEX_MODEL;
+if (!codexModel) {
+  throw new Error("CODEX_MODEL is required");
+}
+
 const gitUserName = process.env.GIT_USER_NAME;
 if (!gitUserName) {
   throw new Error("GIT_USER_NAME is required");
@@ -107,15 +112,17 @@ const buildRobloxSite = inngest.createFunction(
     });
 
     await step.run("build-with-codex", async () => {
+      const codexBaseUrl = process.env.CODEX_BASE_URL;
       const codexHttpsProxy = process.env.CODEX_HTTPS_PROXY;
       const codex = new Codex({
         apiKey: codexApiKey,
+        ...(codexBaseUrl && { baseUrl: codexBaseUrl }),
         ...(codexHttpsProxy && {
           env: { HTTPS_PROXY: codexHttpsProxy },
         }),
       });
       const thread = codex.startThread({
-        model: "gpt-5.6-sol",
+        model: codexModel,
         sandboxMode: "danger-full-access",
         workingDirectory: workingDirectory,
         skipGitRepoCheck: true,

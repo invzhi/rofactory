@@ -13,9 +13,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"uuid"
 
 	mapset "github.com/deckarep/golang-set/v2"
-	"github.com/google/uuid"
 	"github.com/inngest/inngestgo"
 	"github.com/inngest/inngestgo/step"
 	"github.com/jackc/pgx/v5"

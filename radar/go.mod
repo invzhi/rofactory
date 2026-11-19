@@ -1,13 +1,12 @@
 module github.com/invzhi/rofactory/radar
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/ardanlabs/conf/v3 v3.13.0
 	github.com/cloudflare/cloudflare-go/v7 v7.14.0
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-resty/resty/v2 v2.17.2
-	github.com/google/uuid v1.6.0
 	github.com/inngest/inngestgo v0.16.5
 	github.com/jackc/pgx/v5 v5.10.0
 	github.com/joho/godotenv v1.5.1
@@ -129,6 +128,7 @@ require (
 	github.com/golangci/unconvert v0.0.0-20250410112200-a129a6e6413e // indirect
 	github.com/google/cel-go v0.28.0 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
 	github.com/gordonklaus/ineffassign v0.2.0 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/gosimple/slug v1.12.0 // indirect

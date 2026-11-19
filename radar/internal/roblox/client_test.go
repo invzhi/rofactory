@@ -3,8 +3,8 @@ package roblox_test
 import (
 	"context"
 	"testing"
+	"uuid"
 
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
 	"github.com/invzhi/rofactory/radar/internal/roblox"

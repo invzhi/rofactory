@@ -331,7 +331,7 @@ func (e *Executor) AnalyzeRobloxCharts(ctx context.Context, input inngestgo.Inpu
 				if err != nil {
 					return nil, err
 				}
-				defer resp.Body.Close()
+				defer resp.Body.Close() // nolint:errcheck
 
 				return io.ReadAll(resp.Body)
 			})
@@ -389,7 +389,7 @@ func (e *Executor) sendAddedWatchedGameToMattermost(ctx context.Context, games [
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer resp.Body.Close() // nolint:errcheck
 
 		return io.ReadAll(resp.Body)
 	})
@@ -833,7 +833,7 @@ func (e *Executor) AnalyzeRobloxWatchedGames(ctx context.Context, input inngestg
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer resp.Body.Close() // nolint:errcheck
 
 		return io.ReadAll(resp.Body)
 	})

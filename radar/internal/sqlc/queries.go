@@ -22,7 +22,7 @@ func NewQueries(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logger) (*
 	}
 
 	db := stdlib.OpenDBFromPool(pool)
-	defer db.Close()
+	defer db.Close() // nolint:errcheck
 
 	provider, err := goose.NewProvider(goose.DialectPostgres, db, migrations,
 		goose.WithVerbose(true),

@@ -12,7 +12,7 @@ run:
 .PHONY: lint
 lint:
 	go mod tidy
-	go tool github.com/golangci/golangci-lint/cmd/golangci-lint run --fix
+	go tool github.com/golangci/golangci-lint/v2/cmd/golangci-lint run --fix
 
 .PHONY: sqlc
 sqlc:

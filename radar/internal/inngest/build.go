@@ -169,7 +169,7 @@ func (e *Executor) UpdateRobloxWatchedGameToDeployed(ctx context.Context, input 
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer resp.Body.Close() // nolint:errcheck
 
 		return io.ReadAll(resp.Body)
 	})

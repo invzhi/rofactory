@@ -298,7 +298,7 @@ const deployRobloxSite = inngest.createFunction(
             body: {
               PNPM_VERSION: {
                 is_secret: false,
-                value: "11.28.9",
+                value: "11.28.12",
               },
             },
           },
